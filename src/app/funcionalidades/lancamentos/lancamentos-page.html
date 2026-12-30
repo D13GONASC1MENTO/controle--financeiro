@@ -1,0 +1,62 @@
+<div class="navegador">
+  <button matIconButton aria-label="Mês anterior" (click)="andar(-1)">
+    <app-icone nome="anterior" />
+  </button>
+  <h1>{{ rotulo() }}</h1>
+  <button matIconButton aria-label="Próximo mês" (click)="andar(1)">
+    <app-icone nome="proximo" />
+  </button>
+</div>
+<p class="resumo">
+  Lançado: {{ reais(totais().receitas) }} de receitas e {{ reais(totais().despesas) }} de despesas.
+</p>
+
+@if (emAberto().length) {
+  <h2>Previstas sem baixa</h2>
+  <ul class="lista">
+    @for (p of emAberto(); track p.origemId) {
+      <li>
+        <span class="principal">
+          {{ p.descricao }}
+          <small>{{
+            p.grupo === 'fixo'
+              ? 'vence ' + diaMes(p.data)
+              : p.grupo === 'parcela'
+                ? 'parcela'
+                : 'provisão anual'
+          }}</small>
+        </span>
+        <span class="quantia" [class.receita]="p.tipo === 'receita'">{{
+          reais(p.centavos / 100)
+        }}</span>
+        <button matButton="outlined" (click)="pagar(p)">
+          {{ p.tipo === 'receita' ? 'Recebi' : 'Paguei' }}
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+<h2>Lançamentos</h2>
+@if (!lancamentos().length) {
+  <p>Nada lançado neste mês.</p>
+}
+<ul class="lista">
+  @for (l of lancamentos(); track l.id) {
+    <li>
+      <a class="principal" [routerLink]="['/lancar', l.id]">
+        {{ l.descricao || l.categoria }}
+        <small
+          >{{ diaMes(l.data) }} · {{ l.categoria
+          }}{{ l.status === 'pendente' ? ' · pendente' : '' }}</small
+        >
+      </a>
+      <span class="quantia" [class.receita]="l.tipo === 'receita'"
+        >{{ l.tipo === 'receita' ? '+' : '' }}{{ reais(l.valor) }}</span
+      >
+      <button matIconButton aria-label="Excluir" (click)="excluir(l)">
+        <app-icone nome="excluir" />
+      </button>
+    </li>
+  }
+</ul>

@@ -1,0 +1,62 @@
+<h1>Linha do tempo</h1>
+
+<section class="cartao">
+  <h2>Quando cada parcelamento termina</h2>
+  @for (x of parcelas(); track x.p.id) {
+    <div class="parcela">
+      <p>
+        <b>{{ x.p.descricao }}</b> <span>até {{ rotuloMes(x.fim) }}</span>
+      </p>
+      <div class="trilho">
+        <i [style.margin-left.%]="x.esquerda" [style.width.%]="x.largura"></i>
+      </div>
+      <small
+        >{{ x.restantes }} de {{ x.p.totalParcelas }} parcelas a partir deste mês:
+        {{ reais(x.falta) }}</small
+      >
+    </div>
+  } @empty {
+    <p>Nenhum parcelamento em andamento.</p>
+  }
+</section>
+
+<div class="segmentos" role="group" aria-label="Cenário">
+  <button type="button" [attr.aria-pressed]="!comReajuste()" (click)="comReajuste.set(false)">
+    Sem reajuste
+  </button>
+  <button type="button" [attr.aria-pressed]="comReajuste()" (click)="comReajuste.set(true)">
+    Com reajuste anual
+  </button>
+</div>
+
+<ul class="meses">
+  @for (m of meses(); track m.mes) {
+    <li class="cartao">
+      <header>
+        <h2>{{ rotuloMes(m.mes) }}</h2>
+        @if (m.saldo !== null) {
+          <b [class.negativo]="m.saldo < 0">{{ reais(m.saldo / 100) }}</b>
+        }
+      </header>
+      <p>
+        Entra {{ reais(m.receitas / 100) }} · sai {{ reais(m.despesas / 100) }} · sobra
+        {{ reais((m.receitas - m.despesas) / 100) }}
+      </p>
+      @if (m.despesasPorGrupo.parcela) {
+        <p class="detalhe">Parcelas: {{ reais(m.despesasPorGrupo.parcela / 100) }}</p>
+      }
+      @if (m.despesasPorGrupo.provisao) {
+        <p class="detalhe">Gastos anuais: {{ reais(m.despesasPorGrupo.provisao / 100) }}</p>
+      }
+      @for (p of m.terminam; track p.id) {
+        <p class="fim">
+          ✓ Última parcela de {{ p.descricao }}: depois sobram {{ reais(p.valorParcela) }} a mais
+          por mês.
+        </p>
+      }
+    </li>
+  }
+</ul>
+@if (temMais()) {
+  <button matButton="outlined" (click)="quantos.set(quantos() + 24)">Mostrar mais meses</button>
+}

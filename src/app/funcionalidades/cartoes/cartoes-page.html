@@ -1,0 +1,46 @@
+<h1>Cartões</h1>
+@if (edicao(); as e) {
+  <app-campos-form
+    [campos]="campos"
+    [valores]="e.valores"
+    (salvar)="salvar($event)"
+    (cancelar)="edicao.set(null)"
+  />
+} @else {
+  <button matButton="filled" (click)="novo()">Novo cartão</button>
+  <p>Compra feita com o cartão pesa no saldo só no vencimento da fatura.</p>
+  @for (c of cartoes(); track c.cartao.id) {
+    <section class="cartao">
+      <h2>{{ c.cartao.nome }}</h2>
+      <p>Fecha dia {{ c.cartao.diaFechamento }}, vence dia {{ c.cartao.diaVencimento }}</p>
+      @if (c.cartao.limite) {
+        <p>
+          Limite disponível: {{ reais(c.cartao.limite - c.usado / 100) }} de
+          {{ reais(c.cartao.limite) }}
+        </p>
+      }
+      @for (f of c.faturas; track f.vencimento) {
+        <details [open]="$first">
+          <summary>
+            {{ rotuloMes(f.vencimento.slice(0, 7)) }}: {{ reais(f.total / 100) }} (vence
+            {{ diaMes(f.vencimento) }})
+          </summary>
+          <ul class="lista">
+            @for (i of f.compras; track $index) {
+              <li>
+                <span class="principal"
+                  >{{ i.descricao }}<small>{{ i.categoria }}</small></span
+                >
+                <span class="quantia">{{ reais(i.centavos / 100) }}</span>
+              </li>
+            }
+          </ul>
+        </details>
+      } @empty {
+        <p>Nenhuma fatura a vencer.</p>
+      }
+      <button matButton (click)="editar(c.cartao)">Editar</button>
+      <button matButton (click)="excluir(c.cartao)">Excluir</button>
+    </section>
+  }
+}

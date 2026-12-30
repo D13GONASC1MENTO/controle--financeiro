@@ -1,0 +1,48 @@
+.parcela {
+  padding: 8px 0;
+}
+.parcela p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.trilho {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--mat-sys-surface-container);
+  margin-bottom: 4px;
+}
+.trilho i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #f47230;
+}
+
+.meses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.meses p {
+  margin: 4px 0 0;
+}
+.detalhe {
+  color: var(--mat-sys-on-surface-variant);
+}
+.fim {
+  color: #006c10;
+  font-weight: 500;
+}
+.negativo {
+  color: var(--mat-sys-error);
+}

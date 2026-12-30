@@ -1,0 +1,70 @@
+<p>Aceita extrato ou fatura em OFX ou CSV. Nada é gravado antes de você conferir.</p>
+<label>
+  Arquivo
+  <input #campo type="file" accept=".ofx,.csv,.txt" (change)="escolher(campo)" />
+</label>
+@if (erro()) {
+  <p class="falha" role="alert">{{ erro() }}</p>
+}
+@if (propostas().length) {
+  <label class="linha">
+    <input
+      type="checkbox"
+      [checked]="inverter()"
+      (change)="trocarSinal($any($event.target).checked)"
+    />
+    Valores positivos são despesas (fatura de cartão)
+  </label>
+  @if (cartoes().length) {
+    <label>
+      É a fatura de um cartão?
+      <select (change)="trocarCartao($any($event.target).value)">
+        <option value="" [selected]="!cartao()">Não</option>
+        @for (c of cartoes(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === cartao()">{{ c.nome }}</option>
+        }
+      </select>
+    </label>
+  }
+  <ul>
+    @for (p of propostas(); track p.dados.idExterno; let i = $index) {
+      <li>
+        <input
+          type="checkbox"
+          [attr.aria-label]="'Importar ' + p.dados.descricao"
+          [checked]="p.marcada"
+          [disabled]="p.jaImportada"
+          (change)="alterar(i, { marcada: $any($event.target).checked })"
+        />
+        <div>
+          <span>{{ p.dados.descricao }}</span>
+          <small
+            >{{ diaMes(p.dados.data) }} · {{ p.dados.tipo === 'receita' ? 'entrada' : 'saída' }} de
+            {{ reais(p.dados.valor) }}{{ p.motivo ? ' · ' + p.motivo : '' }}</small
+          >
+          <select
+            aria-label="Categoria"
+            (change)="alterar(i, { categoria: $any($event.target).value })"
+          >
+            @for (c of categorias(p); track c) {
+              <option [value]="c" [selected]="c === p.dados.categoria">{{ c }}</option>
+            }
+          </select>
+          @if (p.dados.tipo === 'despesa') {
+            <label class="linha">
+              <input
+                type="checkbox"
+                [checked]="superfluo(p)"
+                (change)="marcarSuperfluo(p, $any($event.target).checked)"
+              />
+              Supérfluo
+            </label>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+  <button matButton="filled" [disabled]="!marcadas() || gravando()" (click)="importar()">
+    Importar {{ marcadas() }} lançamentos
+  </button>
+}

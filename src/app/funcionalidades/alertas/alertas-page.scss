@@ -1,0 +1,70 @@
+p {
+  margin: 0;
+}
+.destaque {
+  background: #1f4e5f;
+  border-color: #1f4e5f;
+  color: #fff;
+}
+.grande {
+  font:
+    700 32px/1.25 system-ui,
+    sans-serif;
+}
+.alerta {
+  padding: 6px 0;
+}
+.grave {
+  color: var(--mat-sys-error);
+}
+.ganho {
+  color: #006c10;
+  font-weight: 500;
+}
+.dica,
+small {
+  color: var(--mat-sys-on-surface-variant);
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  min-width: 0;
+}
+li > button {
+  justify-self: start;
+}
+.linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.linha span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.linha b {
+  white-space: nowrap;
+}
+.chips {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.barra {
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--mat-sys-surface-container);
+}
+.barra i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #257de0;
+}

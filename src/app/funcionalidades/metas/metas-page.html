@@ -1,0 +1,40 @@
+<h1>Metas</h1>
+@if (edicao(); as e) {
+  <app-campos-form
+    [campos]="campos"
+    [valores]="e.valores"
+    (salvar)="salvar($event)"
+    (cancelar)="edicao.set(null)"
+  />
+} @else {
+  <button matButton="filled" (click)="novo()">Nova meta</button>
+  @if (!temReserva() && reserva()) {
+    <section class="cartao">
+      <p>
+        Sua reserva de emergência sugerida é {{ reais(reserva()) }}, o equivalente a 6 meses de
+        despesas.
+      </p>
+      <button matButton (click)="criarReserva()">Criar essa meta</button>
+    </section>
+  }
+  @if (total()) {
+    <p>Para cumprir todas, guarde {{ reais(total() / 100) }} por mês.</p>
+  }
+  @for (m of metas(); track m.meta.id) {
+    <section class="cartao">
+      <h2>{{ m.meta.nome }}</h2>
+      <progress
+        max="100"
+        [value]="m.pct"
+        [attr.aria-label]="'Progresso de ' + m.meta.nome"
+      ></progress>
+      <p>
+        {{ reais(m.meta.guardado) }} de {{ reais(m.meta.valorAlvo) }} ({{ m.pct }}%), até
+        {{ rotuloMes(m.meta.prazo) }}
+      </p>
+      <p>{{ m.porMes ? 'Guardar ' + reais(m.porMes / 100) + ' por mês' : 'Meta alcançada' }}</p>
+      <button matButton (click)="editar(m.meta)">Atualizar</button>
+      <button matButton (click)="excluir(m.meta)">Excluir</button>
+    </section>
+  }
+}

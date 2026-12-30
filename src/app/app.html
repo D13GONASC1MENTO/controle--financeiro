@@ -1,0 +1,22 @@
+<mat-toolbar>
+  <span class="titulo">Finanças</span>
+  <app-status-conexao
+    [online]="sync.online()"
+    [sincronizando]="sync.sincronizando()"
+    [pendentes]="sync.pendentes()"
+    [erros]="sync.itensComErro().length"
+  />
+  <a class="ajustes" routerLink="/configuracoes" aria-label="Configurações"
+    ><app-icone nome="ajustes"
+  /></a>
+</mat-toolbar>
+<main>
+  <router-outlet />
+</main>
+<nav>
+  <a routerLink="/lancar" routerLinkActive="ativo"><app-icone nome="lancar" />Lançar</a>
+  <a routerLink="/mes" routerLinkActive="ativo"><app-icone nome="mes" />Mês</a>
+  <a routerLink="/projecao" routerLinkActive="ativo"><app-icone nome="projecao" />Projeção</a>
+  <a routerLink="/alertas" routerLinkActive="ativo"><app-icone nome="alerta" />Alertas</a>
+  <a routerLink="/mais" routerLinkActive="ativo"><app-icone nome="mais" />Mais</a>
+</nav>

@@ -1,0 +1,35 @@
+<h1>Planejamento</h1>
+<div class="segmentos" role="group" aria-label="Tipo de planejamento">
+  @for (a of abas; track a) {
+    <button type="button" [attr.aria-pressed]="aba() === a" (click)="trocar(a)">
+      {{ definicoes[a].titulo }}
+    </button>
+  }
+</div>
+
+@if (edicao(); as e) {
+  <app-campos-form
+    [campos]="campos()"
+    [valores]="e.valores"
+    (salvar)="salvar($event)"
+    (cancelar)="edicao.set(null)"
+  />
+} @else {
+  <button matButton="filled" (click)="novo()">{{ definicoes[aba()].novo }}</button>
+  <ul class="lista">
+    @for (item of itens(); track item.id) {
+      <li>
+        <button type="button" class="principal" (click)="editar(item)">
+          {{ item.titulo }}
+          <small>{{ item.detalhe }}</small>
+        </button>
+        <span class="quantia">{{ item.valor }}</span>
+        <button matIconButton aria-label="Excluir" (click)="excluir(item)">
+          <app-icone nome="excluir" />
+        </button>
+      </li>
+    } @empty {
+      <li>Nada cadastrado ainda.</li>
+    }
+  </ul>
+}

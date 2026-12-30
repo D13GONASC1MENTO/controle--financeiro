@@ -1,0 +1,46 @@
+mat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 8px;
+  height: 52px;
+}
+.titulo {
+  flex: 1;
+}
+.ajustes {
+  display: inline-flex;
+  padding: 12px;
+  margin-right: -12px;
+  color: inherit;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px calc(88px + env(safe-area-inset-bottom));
+}
+
+nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--mat-sys-surface-container);
+
+  a {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 10px 0;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-medium);
+    text-decoration: none;
+  }
+  .ativo {
+    color: var(--mat-sys-primary);
+    font-weight: 700;
+  }
+}

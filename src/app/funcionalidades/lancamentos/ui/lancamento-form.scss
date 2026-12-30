@@ -1,0 +1,44 @@
+:host {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.valor {
+  display: block;
+  text-align: center;
+  font:
+    600 40px/1.2 system-ui,
+    sans-serif;
+}
+.zero {
+  color: var(--mat-sys-outline);
+}
+
+details {
+  display: grid;
+}
+summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+details > :not(summary) {
+  margin-bottom: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+label {
+  display: grid;
+  gap: 4px;
+}
+
+// Fica sempre visível, logo acima da barra de navegação.
+.salvar {
+  position: sticky;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  height: 52px;
+  z-index: 1;
+}
+.salvar:disabled {
+  background: var(--mat-sys-surface-container-highest);
+}

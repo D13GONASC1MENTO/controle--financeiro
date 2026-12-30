@@ -1,0 +1,105 @@
+<div class="segmentos" role="group" aria-label="Tipo">
+  <button type="button" [attr.aria-pressed]="tipo() === 'despesa'" (click)="mudarTipo('despesa')">
+    Despesa
+  </button>
+  <button type="button" [attr.aria-pressed]="tipo() === 'receita'" (click)="mudarTipo('receita')">
+    Receita
+  </button>
+</div>
+
+<output class="valor" [class.zero]="!centavos()">R$ {{ valor() }}</output>
+
+<div class="chips" role="group" aria-label="Categoria">
+  @for (c of categorias()[tipo()]; track c) {
+    <button
+      type="button"
+      [attr.aria-pressed]="categoria() === c"
+      (click)="categoria.set(c); novaCategoria.set(false)"
+    >
+      {{ c }}
+    </button>
+  }
+  <button
+    type="button"
+    [attr.aria-pressed]="novaCategoria()"
+    (click)="novaCategoria.set(true); categoria.set('')"
+  >
+    + Outra
+  </button>
+</div>
+@if (novaCategoria()) {
+  <input
+    type="text"
+    aria-label="Nova categoria"
+    placeholder="Nome da categoria"
+    maxlength="40"
+    [value]="categoria()"
+    (input)="categoria.set($any($event.target).value)"
+  />
+}
+
+<app-teclado-valor [(centavos)]="centavos" />
+
+<div class="chips" role="group" aria-label="Forma de pagamento">
+  @for (f of formas(); track f) {
+    <button type="button" [attr.aria-pressed]="forma() === f" (click)="forma.set(f)">
+      {{ f }}
+    </button>
+  }
+</div>
+
+<div class="chips" role="group" aria-label="Data">
+  <button type="button" [attr.aria-pressed]="data() === hoje()" (click)="data.set(hoje())">
+    Hoje
+  </button>
+  <button type="button" [attr.aria-pressed]="data() === ontem()" (click)="data.set(ontem())">
+    Ontem
+  </button>
+  <input
+    type="date"
+    aria-label="Data do lançamento"
+    [value]="data()"
+    (change)="data.set($any($event.target).value)"
+  />
+</div>
+
+<details [open]="!!inicial() || !!origemId()">
+  <summary>Descrição, conta prevista e situação</summary>
+  <input
+    type="text"
+    aria-label="Descrição"
+    placeholder="Descrição (opcional)"
+    maxlength="200"
+    [value]="descricao()"
+    (input)="descricao.set($any($event.target).value)"
+  />
+  @if (opcoesPrevistas().length || origemId()) {
+    <label>
+      Paga uma conta prevista?
+      <select (change)="escolherPrevisto($any($event.target).value)">
+        <option value="" [selected]="!origemId()">Não, é um gasto à parte</option>
+        @for (p of opcoesPrevistas(); track p.origemId) {
+          <option [value]="p.origemId" [selected]="p.origemId === origemId()">
+            {{ p.descricao }} ({{ reais(p.centavos / 100) }})
+          </option>
+        }
+      </select>
+    </label>
+  }
+  <div class="chips" role="group" aria-label="Situação">
+    <button type="button" [attr.aria-pressed]="status() === 'pago'" (click)="status.set('pago')">
+      Pago
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="status() === 'pendente'"
+      (click)="status.set('pendente')"
+    >
+      Pendente
+    </button>
+  </div>
+</details>
+
+<button matButton="filled" type="button" class="salvar" [disabled]="!valido()" (click)="enviar()">
+  {{ inicial() ? 'Salvar alterações' : 'Lançar' }}
+</button>
