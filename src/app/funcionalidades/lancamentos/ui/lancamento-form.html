@@ -9,8 +9,8 @@
 
 <output class="valor" [class.zero]="!centavos()">R$ {{ valor() }}</output>
 
-<div class="chips" role="group" aria-label="Categoria">
-  @for (c of categorias()[tipo()]; track c) {
+<div class="chips quebra" role="group" aria-label="Categoria">
+  @for (c of categoriasVisiveis(); track c) {
     <button
       type="button"
       [attr.aria-pressed]="categoria() === c"
@@ -19,13 +19,17 @@
       {{ c }}
     </button>
   }
-  <button
-    type="button"
-    [attr.aria-pressed]="novaCategoria()"
-    (click)="novaCategoria.set(true); categoria.set('')"
-  >
-    + Outra
-  </button>
+  @if (todasCategorias()) {
+    <button
+      type="button"
+      [attr.aria-pressed]="novaCategoria()"
+      (click)="novaCategoria.set(true); categoria.set('')"
+    >
+      + Nova
+    </button>
+  } @else {
+    <button type="button" aria-expanded="false" (click)="todasCategorias.set(true)">Mais…</button>
+  }
 </div>
 @if (novaCategoria()) {
   <input
@@ -64,7 +68,7 @@
 </div>
 
 <details [open]="!!inicial() || !!origemId()">
-  <summary>Descrição, conta prevista e situação</summary>
+  <summary>Descrição e mais opções</summary>
   <input
     type="text"
     aria-label="Descrição"
@@ -101,5 +105,5 @@
 </details>
 
 <button matButton="filled" type="button" class="salvar" [disabled]="!valido()" (click)="enviar()">
-  {{ inicial() ? 'Salvar alterações' : 'Lançar' }}
+  {{ falta() || (inicial() ? 'Salvar alterações' : 'Lançar') }}
 </button>

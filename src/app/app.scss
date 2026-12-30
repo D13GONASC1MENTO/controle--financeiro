@@ -1,46 +1,103 @@
-mat-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  gap: 8px;
-  height: 52px;
-}
-.titulo {
-  flex: 1;
-}
-.ajustes {
-  display: inline-flex;
-  padding: 12px;
-  margin-right: -12px;
-  color: inherit;
-}
-
 main {
+  box-sizing: border-box;
   max-width: 640px;
   margin: 0 auto;
-  padding: 8px 16px calc(88px + env(safe-area-inset-bottom));
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  margin: -10px 0 4px -8px;
+  padding-right: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: none;
+}
+
+main > .cartao,
+main > .falha {
+  margin-bottom: 16px;
+}
+.cartao p {
+  margin-bottom: 12px;
 }
 
 nav {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: auto 0 0;
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--mat-sys-surface-container);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--papel);
 
   a {
     display: grid;
     justify-items: center;
+    align-content: center;
     gap: 2px;
-    padding: 10px 0;
+    min-height: 50px;
+    border-radius: 12px;
     color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-label-medium);
+    font-size: 12px;
     text-decoration: none;
   }
   .ativo {
     color: var(--mat-sys-primary);
-    font-weight: 700;
+    font-weight: 600;
+  }
+  app-icone {
+    box-sizing: border-box;
+    height: 28px;
+    padding: 2px 0;
+  }
+  // A ação mais usada fica no centro, ao alcance do polegar.
+  .lancar app-icone {
+    width: 44px;
+    padding: 3px 11px;
+    border-radius: 14px;
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+}
+
+// No computador, a navegação vai para o lado.
+@media (min-width: 900px) {
+  main {
+    max-width: 760px;
+    margin-left: max(224px, calc(50vw - 380px));
+    padding: 40px 24px;
+  }
+  nav {
+    inset: 0 auto 0 0;
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 4px;
+    width: 176px;
+    padding: 36px 12px;
+    border-top: 0;
+    border-right: 1px solid var(--mat-sys-outline-variant);
+
+    a {
+      grid-template-columns: 44px 1fr;
+      justify-items: start;
+      align-items: center;
+      min-height: 46px;
+      font-size: 15px;
+
+      app-icone {
+        justify-self: center;
+      }
+    }
+    a:hover,
+    .ativo {
+      background: var(--mat-sys-surface);
+    }
+    .lancar {
+      order: -1;
+    }
   }
 }

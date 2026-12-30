@@ -84,7 +84,7 @@ export class PlanejamentoPage {
       .open(`${item.titulo} excluído`, 'Desfazer', { duration: 5000 })
       .onAction()
       .subscribe(() => {
-        const { id, updatedAt, syncStatus, deleted, ...dados } = item.registro;
+        const { id, updatedAt, deleted, ...dados } = item.registro;
         void this.repositorio.salvar(aba, dados as never, id);
       });
   }

@@ -39,14 +39,32 @@ export class LancamentoForm {
   protected readonly origemId = signal<string | null>(null);
   protected readonly novaCategoria = signal(false);
 
+  /** As mais usadas primeiro; o resto só quando você pede. */
+  protected readonly todasCategorias = signal(false);
+  protected readonly categoriasVisiveis = computed(() => {
+    const todas = this.categorias()[this.tipo()];
+    if (this.todasCategorias()) return todas;
+    const primeiras = todas.slice(0, 6);
+    const atual = this.categoria();
+    return !atual || primeiras.includes(atual) ? primeiras : [...primeiras, atual];
+  });
+  /** O botão diz o que falta, em vez de só ficar apagado. */
+  protected readonly falta = computed(() =>
+    !this.centavos()
+      ? 'Digite o valor'
+      : !this.categoria().trim()
+        ? 'Escolha a categoria'
+        : !this.data()
+          ? 'Escolha a data'
+          : '',
+  );
+
   protected readonly valor = computed(() => formatarValor(this.centavos() / 100));
   protected readonly ontem = computed(() => somarDias(this.hoje(), -1));
   protected readonly opcoesPrevistas = computed(() =>
     this.previstos().filter((p) => p.tipo === this.tipo()),
   );
-  protected readonly valido = computed(
-    () => this.centavos() > 0 && this.categoria().trim() !== '' && this.data() !== '',
-  );
+  protected readonly valido = computed(() => !this.falta());
   protected readonly reais = reais;
 
   private preenchido = '';
@@ -126,5 +144,6 @@ export class LancamentoForm {
     this.origemId.set(null);
     this.status.set('pago');
     this.novaCategoria.set(false);
+    this.todasCategorias.set(false);
   }
 }

@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { mesDe, rotuloMes, somarMeses } from '../../compartilhado/formatacao/datas';
+import { mesDe, nomeMes, somarMeses } from '../../compartilhado/formatacao/datas';
 import { reais } from '../../compartilhado/formatacao/numeros';
 import { Icone } from '../../compartilhado/icones/icone';
 import { analisar, folga } from '../../core/analise/analise';
@@ -20,7 +20,7 @@ export class AlertasPage {
   protected readonly reais = reais;
   protected readonly cortes = [0, 25, 50, 100];
   protected readonly mes = signal(mesDe(this.dados.hoje()));
-  protected readonly rotulo = computed(() => rotuloMes(this.mes()));
+  protected readonly rotulo = computed(() => nomeMes(this.mes()));
   protected readonly analise = computed(() =>
     analisar(this.store.meses(), this.mes(), this.dados.regras()),
   );

@@ -28,5 +28,32 @@ export function ultimoDia(mes: string): number {
 export const rotuloMes = (mes: string): string =>
   `${MESES[Number(mes.slice(5, 7)) - 1]}/${mes.slice(2, 4)}`;
 
+const NOMES_MESES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+];
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+/** "2027-03" vira "Março de 2027". */
+export const nomeMes = (mes: string): string =>
+  `${NOMES_MESES[Number(mes.slice(5, 7)) - 1]} de ${mes.slice(0, 4)}`;
+
+/** "Hoje", "Ontem" ou "Terça, 09/03". */
+export function nomeDia(data: string, hoje: string): string {
+  if (data === hoje) return 'Hoje';
+  if (data === somarDias(hoje, -1)) return 'Ontem';
+  return `${DIAS[new Date(`${data}T12:00:00Z`).getUTCDay()]}, ${diaMes(data)}`;
+}
+
 /** "2027-03-09" vira "09/03". */
 export const diaMes = (data: string): string => `${data.slice(8, 10)}/${data.slice(5, 7)}`;

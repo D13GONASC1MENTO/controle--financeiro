@@ -1,96 +1,51 @@
 <h1>Configurações</h1>
 
-<mat-card appearance="outlined">
-  <mat-card-header><mat-card-title>Planilha</mat-card-title></mat-card-header>
-  <mat-card-content>
-    @if (sync.falha(); as falha) {
-      <p class="falha" role="alert">{{ falha.message }}</p>
-      @if (falha.codigo === 'banco_diferente') {
-        <p>
-          Para usar esta planilha, o app vai enviar a ela tudo o que está no celular. Se um registro
-          existir nos dois lugares, vale o mais recente.
-        </p>
-        <button matButton="outlined" (click)="adotarPlanilha()">Usar esta planilha</button>
-      }
-    }
-
-    @if (sync.configurada()) {
-      <p>
-        @if (sync.ultimaSincronizacao(); as quando) {
-          Última sincronização: {{ quando | date: 'dd/MM/yyyy HH:mm' }}
-        } @else {
-          Ainda não sincronizado.
-        }
-      </p>
-      <button matButton="filled" [disabled]="sync.sincronizando()" (click)="sincronizar()">
-        Sincronizar agora
-      </button>
-      <details>
-        <summary>Trocar endereço ou chave</summary>
-        <app-conexao-form
-          [url]="sync.urlWebApp()"
-          [ocupado]="sync.sincronizando()"
-          (conectar)="conectar($event)"
-        />
-      </details>
+<section class="cartao">
+  <h2>Conta</h2>
+  <p>{{ sessao.usuario()?.email }}</p>
+  <p class="dica">
+    @if (dados.pendentes()) {
+      {{ dados.pendentes() }} alterações esperando internet para serem enviadas.
     } @else {
-      <app-conexao-form
-        [url]="sync.urlWebApp()"
-        [ocupado]="sync.sincronizando()"
-        (conectar)="conectar($event)"
-      />
+      Tudo salvo na sua conta.
     }
+  </p>
+  <button matButton="outlined" (click)="sair()">Sair</button>
+</section>
 
-    @if (sync.avisos().length) {
-      <h2>Linhas para corrigir na planilha</h2>
-      <ul>
-        @for (aviso of sync.avisos(); track $index) {
-          <li>{{ nomes[aviso.aba] }}, linha {{ aviso.linha }}: {{ aviso.mensagem }}</li>
-        }
-      </ul>
+<section class="cartao">
+  <h2>Saldo e metas</h2>
+  <app-metas-form [valores]="store.valores()" (salvar)="salvar($event)" />
+</section>
+
+<section class="cartao">
+  <h2>Importar extrato</h2>
+  <app-importar-extrato />
+</section>
+
+<section class="cartao">
+  <h2>Exportar planilha</h2>
+  <app-planilha-painel
+    [anos]="anos()"
+    [anoAtual]="anoAtual()"
+    [ocupado]="gerando()"
+    (exportar)="exportarPlanilha($event)"
+  />
+</section>
+
+<section class="cartao">
+  <h2>Backup</h2>
+  <app-backup-painel (exportar)="exportar()" (restaurar)="restaurar($event)" />
+</section>
+
+<section class="cartao">
+  <h2>Guardado na sua conta</h2>
+  <dl>
+    @for (item of store.contagens(); track item.aba) {
+      <div>
+        <dt>{{ nomes[item.aba] }}</dt>
+        <dd>{{ item.total }}</dd>
+      </div>
     }
-    @if (sync.itensComErro().length) {
-      <h2>Registros recusados pela planilha</h2>
-      <ul>
-        @for (item of sync.itensComErro(); track item.id) {
-          <li>{{ nomes[item.aba] }}: {{ item.mensagemErro }}</li>
-        }
-      </ul>
-    }
-  </mat-card-content>
-</mat-card>
-
-<mat-card appearance="outlined">
-  <mat-card-header><mat-card-title>Saldo e metas</mat-card-title></mat-card-header>
-  <mat-card-content>
-    <app-metas-form [valores]="store.valores()" (salvar)="salvar($event)" />
-  </mat-card-content>
-</mat-card>
-
-<mat-card appearance="outlined">
-  <mat-card-header><mat-card-title>Importar extrato</mat-card-title></mat-card-header>
-  <mat-card-content>
-    <app-importar-extrato />
-  </mat-card-content>
-</mat-card>
-
-<mat-card appearance="outlined">
-  <mat-card-header><mat-card-title>Backup</mat-card-title></mat-card-header>
-  <mat-card-content>
-    <app-backup-painel (exportar)="exportar()" (restaurar)="restaurar($event)" />
-  </mat-card-content>
-</mat-card>
-
-<mat-card appearance="outlined">
-  <mat-card-header><mat-card-title>Guardado neste celular</mat-card-title></mat-card-header>
-  <mat-card-content>
-    <dl>
-      @for (item of store.contagens(); track item.aba) {
-        <div>
-          <dt>{{ nomes[item.aba] }}</dt>
-          <dd>{{ item.total }}</dd>
-        </div>
-      }
-    </dl>
-  </mat-card-content>
-</mat-card>
+  </dl>
+</section>

@@ -7,159 +7,171 @@
   </p>
 }
 
-<div class="filtros">
-  <div class="chips" role="group" aria-label="Ano">
-    @for (a of anos(); track a.ano) {
-      <button type="button" [attr.aria-pressed]="ano() === a.ano" (click)="ano.set(a.ano)">
-        {{ a.ano }}
-      </button>
-    }
-  </div>
-  <div class="segmentos" role="group" aria-label="Cenário">
-    <button type="button" [attr.aria-pressed]="!comReajuste()" (click)="comReajuste.set(false)">
-      Sem reajuste
+<div class="chips" role="group" aria-label="Ano">
+  @for (a of anos(); track a.ano) {
+    <button type="button" [attr.aria-pressed]="ano() === a.ano" (click)="ano.set(a.ano)">
+      {{ a.ano }}
     </button>
-    <button type="button" [attr.aria-pressed]="comReajuste()" (click)="comReajuste.set(true)">
-      Com reajuste anual
-    </button>
-  </div>
+  }
 </div>
 
 @if (resumo(); as r) {
-  <section class="cartao destaque">
+  <section class="destaque">
     <p>Saldo no fim de {{ r.ano }}</p>
-    <p class="saldo" [class.negativo]="r.saldoFinal < 0">{{ reais(r.saldoFinal / 100) }}</p>
+    <p class="grande" [class.negativo]="r.saldoFinal < 0">{{ reais(r.saldoFinal / 100) }}</p>
     @if (anterior(); as a) {
-      <p class="variacao">
-        {{ r.saldoFinal >= a.saldoFinal ? '▲' : '▼' }}
-        {{ reais((r.saldoFinal - a.saldoFinal) / 100) }} sobre {{ a.ano }}
+      <p>
+        {{ r.saldoFinal >= a.saldoFinal ? '+' : ''
+        }}{{ reais((r.saldoFinal - a.saldoFinal) / 100) }} em relação a {{ a.ano }}
       </p>
     }
   </section>
 
-  <div class="indicadores">
-    <section class="cartao">
+  <section class="indicadores" aria-label="Resumo do ano">
+    <div>
       <p>Receitas</p>
       <b>{{ reais(r.receitas / 100) }}</b>
-    </section>
-    <section class="cartao">
+    </div>
+    <div>
       <p>Despesas</p>
       <b>{{ reais(r.despesas / 100) }}</b>
-    </section>
-    <section class="cartao">
+    </div>
+    <div>
       <p>Economia</p>
-      <b [class.negativo]="economia() < 0">{{ reais(economia() / 100) }}</b>
-    </section>
-    <section class="cartao">
-      <p>Taxa de economia</p>
-      <b [class.negativo]="taxa() < 0">{{ taxa() }}%</b>
-    </section>
-  </div>
+      <b [class.negativo]="economia() < 0">{{ reais(economia() / 100) }} ({{ taxa() }}%)</b>
+    </div>
+  </section>
+}
 
-  @if (metaAnual()) {
+<label class="linha">
+  <input
+    type="checkbox"
+    [checked]="comReajuste()"
+    (change)="comReajuste.set($any($event.target).checked)"
+  />
+  Considerar reajuste anual
+</label>
+
+<div class="segmentos" role="group" aria-label="O que ver">
+  @for (v of visoes; track v.id) {
+    <button type="button" [attr.aria-pressed]="visao() === v.id" (click)="visao.set(v.id)">
+      {{ v.nome }}
+    </button>
+  }
+</div>
+
+@switch (visao()) {
+  @case ('saldo') {
+    @if (metaAnual() && resumo()) {
+      <section class="cartao meta">
+        <h2>Meta de {{ resumo().ano }}: {{ reais(metaAnual() / 100) }}</h2>
+        <div class="trilho"><i [style.width.%]="pctMeta() > 100 ? 100 : pctMeta()"></i></div>
+        <p class="dica">
+          {{ pctMeta() }}% da meta.
+          @if (economia() < metaAnual()) {
+            Faltam {{ reais((metaAnual() - economia()) / 100) }}.
+          }
+        </p>
+      </section>
+    }
     <section class="cartao">
-      <h2>Meta de {{ r.ano }}: {{ reais(metaAnual() / 100) }}</h2>
-      <div class="trilho"><i [style.width.%]="pctMeta() > 100 ? 100 : pctMeta()"></i></div>
-      <p>
-        @if (economia() >= metaAnual()) {
-          ✓ {{ pctMeta() }}% da meta.
-        } @else {
-          ⚠ {{ pctMeta() }}% da meta. Faltam {{ reais((metaAnual() - economia()) / 100) }}.
+      <h2>Saldo acumulado</h2>
+      <app-grafico
+        [config]="graficoSaldo()"
+        [altura]="280"
+        descricao="Saldo acumulado mês a mês, sem e com reajuste"
+      />
+    </section>
+    <section class="cartao">
+      <h2>Comparação entre anos</h2>
+      <div class="rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th>Em R$</th>
+              <th>Receitas</th>
+              <th>Despesas</th>
+              <th>Saldo no fim</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of anos(); track a.ano) {
+              <tr>
+                <th>{{ a.ano }}</th>
+                <td>{{ inteiro(a.receitas) }}</td>
+                <td>{{ inteiro(a.despesas) }}</td>
+                <td>{{ inteiro(a.saldoFinal) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p><a routerLink="/linha">Ver mês a mês na linha do tempo</a></p>
+    </section>
+  }
+  @case ('meses') {
+    <section class="cartao">
+      <h2>Receitas e despesas</h2>
+      <p class="dica">Toque em um mês para ver o detalhe.</p>
+      <app-grafico
+        [config]="graficoMensal()"
+        (tocou)="escolherMes($event)"
+        descricao="Receitas e despesas de cada mês"
+      />
+    </section>
+    <section class="cartao" id="detalhe">
+      <h2>{{ nomeMes(mes()) }}</h2>
+      <div class="chips" role="group" aria-label="Mês do detalhe">
+        @for (m of meses(); track m.mes) {
+          <button type="button" [attr.aria-pressed]="mes() === m.mes" (click)="mes.set(m.mes)">
+            {{ rotuloMes(m.mes).slice(0, 3) }}
+          </button>
         }
-      </p>
+      </div>
+      @if (detalhe(); as d) {
+        <app-detalhe-mes [mes]="d" [secoes]="secoes()" [terminam]="terminam()" />
+      }
+    </section>
+    <section class="cartao">
+      <h2>Composição das despesas</h2>
+      <app-grafico
+        [config]="graficoComposicao()"
+        [altura]="280"
+        (tocou)="escolherMes($event)"
+        descricao="Despesas por mês: fixas, parcelas, anuais e avulsas"
+      />
+      <p class="dica">✓ marca o mês em que uma parcela termina.</p>
+    </section>
+  }
+  @case ('categorias') {
+    <section class="cartao">
+      <h2>Gastos por categoria</h2>
+      <div class="segmentos" role="group" aria-label="Período">
+        <button
+          type="button"
+          [attr.aria-pressed]="periodo() === 'ano'"
+          (click)="periodo.set('ano')"
+        >
+          Ano de {{ ano() }}
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="periodo() === 'mes'"
+          (click)="periodo.set('mes')"
+        >
+          {{ rotuloMes(mes()) }}
+        </button>
+      </div>
+      @if (categorias().length) {
+        <app-grafico
+          [config]="graficoRosca()"
+          [altura]="220"
+          descricao="Distribuição das despesas por categoria"
+        />
+        <app-ranking-categorias [categorias]="categorias()" />
+      } @else {
+        <p>Sem despesas neste período.</p>
+      }
     </section>
   }
 }
-
-<section class="cartao">
-  <h2>Saldo acumulado</h2>
-  <app-grafico
-    [config]="graficoSaldo()"
-    [altura]="280"
-    descricao="Saldo acumulado mês a mês, sem e com reajuste"
-  />
-</section>
-
-<section class="cartao">
-  <h2>Receitas x despesas de {{ ano() }}</h2>
-  <p class="dica">Toque em um mês para ver o detalhe abaixo.</p>
-  <app-grafico
-    [config]="graficoMensal()"
-    (tocou)="escolherMes($event)"
-    descricao="Receitas e despesas de cada mês"
-  />
-</section>
-
-<section class="cartao">
-  <h2>Composição das despesas</h2>
-  <app-grafico
-    [config]="graficoComposicao()"
-    [altura]="280"
-    (tocou)="escolherMes($event)"
-    descricao="Despesas por mês: fixas, parcelas, anuais e avulsas"
-  />
-  <p class="dica">✓ marca o mês em que uma parcela termina.</p>
-</section>
-
-<section class="cartao" id="detalhe">
-  <h2>Detalhe de {{ rotuloMes(mes()) }}</h2>
-  <div class="chips" role="group" aria-label="Mês do detalhe">
-    @for (m of meses(); track m.mes) {
-      <button type="button" [attr.aria-pressed]="mes() === m.mes" (click)="mes.set(m.mes)">
-        {{ rotuloMes(m.mes).slice(0, 3) }}
-      </button>
-    }
-  </div>
-  @if (detalhe(); as d) {
-    <app-detalhe-mes [mes]="d" [secoes]="secoes()" [terminam]="terminam()" />
-  }
-</section>
-
-<section class="cartao">
-  <h2>Gastos por categoria</h2>
-  <div class="segmentos" role="group" aria-label="Período">
-    <button type="button" [attr.aria-pressed]="periodo() === 'ano'" (click)="periodo.set('ano')">
-      Ano de {{ ano() }}
-    </button>
-    <button type="button" [attr.aria-pressed]="periodo() === 'mes'" (click)="periodo.set('mes')">
-      {{ rotuloMes(mes()) }}
-    </button>
-  </div>
-  @if (categorias().length) {
-    <app-grafico
-      [config]="graficoRosca()"
-      [altura]="220"
-      descricao="Distribuição das despesas por categoria"
-    />
-    <app-ranking-categorias [categorias]="categorias()" />
-  } @else {
-    <p>Sem despesas neste período.</p>
-  }
-</section>
-
-<section class="cartao">
-  <h2>Comparação entre anos</h2>
-  <div class="rolagem">
-    <table>
-      <thead>
-        <tr>
-          <th>Em R$</th>
-          <th>Receitas</th>
-          <th>Despesas</th>
-          <th>Saldo no fim</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (a of anos(); track a.ano) {
-          <tr>
-            <th>{{ a.ano }}</th>
-            <td>{{ inteiro(a.receitas) }}</td>
-            <td>{{ inteiro(a.despesas) }}</td>
-            <td>{{ inteiro(a.saldoFinal) }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  <p><a routerLink="/linha">Ver a linha do tempo completa</a></p>
-</section>

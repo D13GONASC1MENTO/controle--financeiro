@@ -1,44 +1,37 @@
 import { Component, computed, input } from '@angular/core';
 
-/** Indicador discreto: conexão e quantidade de itens à espera de envio. */
+/** Só aparece quando há algo a saber: sem internet, envio pendente ou erro. */
 @Component({
   selector: 'app-status-conexao',
-  template: `<span class="ponto" [class.offline]="!online()" [class.erro]="erros() > 0"></span
-    >{{ texto() }}`,
+  template: `@if (texto()) {
+    <span [class.erro]="erro()">{{ texto() }}</span>
+  }`,
   styles: `
-    :host {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font: var(--mat-sys-label-medium);
+    span {
+      display: block;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--mat-sys-surface-container);
       color: var(--mat-sys-on-surface-variant);
-    }
-    .ponto {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #2e7d32;
-    }
-    .offline {
-      background: var(--mat-sys-outline);
+      font-size: 13px;
     }
     .erro {
-      background: var(--mat-sys-error);
+      color: var(--mat-sys-error);
     }
   `,
   host: { role: 'status' },
 })
 export class StatusConexao {
   readonly online = input.required<boolean>();
-  readonly sincronizando = input.required<boolean>();
   readonly pendentes = input.required<number>();
-  readonly erros = input.required<number>();
+  readonly erro = input.required<boolean>();
 
   protected readonly texto = computed(() => {
-    if (this.sincronizando()) return 'Sincronizando…';
-    const partes = [this.online() ? 'Online' : 'Offline'];
-    if (this.pendentes()) partes.push(`${this.pendentes()} a enviar`);
-    if (this.erros()) partes.push(`${this.erros()} com erro`);
-    return partes.join(' · ');
+    const n = this.pendentes();
+    const aEnviar = n ? `${n} a enviar` : '';
+    if (this.erro()) return ['Erro ao salvar', aEnviar].filter(Boolean).join(' · ');
+    // Com internet o envio leva um instante: avisar só faria a tela piscar.
+    return this.online() ? '' : ['Sem internet', aEnviar].filter(Boolean).join(' · ');
   });
 }

@@ -1,21 +1,18 @@
 import { Injectable, inject } from '@angular/core';
-import { BancoLocal } from '../../../core/banco/banco-local';
+import { DadosStore } from '../../../core/banco/dados-store';
 import { Repositorio } from '../../../core/banco/repositorio';
 import { NOMES_ABAS } from '../../../core/modelos/registros';
 import { Backup, lerBackup } from './backup';
 
 @Injectable({ providedIn: 'root' })
 export class ServicoBackup {
-  private readonly banco = inject(BancoLocal);
+  private readonly dados = inject(DadosStore);
   private readonly repositorio = inject(Repositorio);
 
-  /** Só os dados financeiros: endereço e chave secreta ficam de fora. */
-  async gerar(): Promise<Backup> {
-    const dados = {} as Backup['dados'];
-    for (const aba of NOMES_ABAS) {
-      const registros = await this.banco.tabela(aba).toArray();
-      dados[aba] = registros.map(({ syncStatus, ...r }) => r);
-    }
+  gerar(): Backup {
+    const dados = Object.fromEntries(
+      NOMES_ABAS.map((aba) => [aba, this.dados.todos(aba)]),
+    ) as unknown as Backup['dados'];
     return { app: 'controle-financeiro', versao: 1, exportadoEm: new Date().toISOString(), dados };
   }
 

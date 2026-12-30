@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
   selector: 'app-backup-painel',
   imports: [MatButtonModule],
   template: `
-    <p>O arquivo leva seus dados, sem a chave secreta. Guarde-o fora do celular.</p>
+    <p>O arquivo leva todos os seus dados e serve para restaurá-los no app.</p>
     <button matButton="filled" (click)="exportar.emit()">Exportar backup</button>
     <label>
       Restaurar de um arquivo
@@ -21,10 +21,7 @@ import { MatButtonModule } from '@angular/material/button';
   styles: `
     :host {
       display: grid;
-      gap: 8px;
-    }
-    p {
-      margin: 0;
+      gap: 12px;
     }
   `,
 })

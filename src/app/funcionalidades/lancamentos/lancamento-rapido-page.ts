@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { mesDe } from '../../compartilhado/formatacao/datas';
@@ -10,8 +11,9 @@ import { LancamentoForm } from './ui/lancamento-form';
 
 @Component({
   selector: 'app-lancamento-rapido-page',
-  imports: [LancamentoForm],
+  imports: [LancamentoForm, MatButtonModule],
   template: `
+    <h1 [class.oculto]="!id()">{{ id() ? 'Editar lançamento' : 'Lançar' }}</h1>
     @if (id() && !atual()) {
       <p>Lançamento não encontrado.</p>
     } @else {
@@ -24,6 +26,14 @@ import { LancamentoForm } from './ui/lancamento-form';
         (mesEscolhido)="mes.set($event)"
         (salvar)="salvar($event)"
       />
+      @if (atual(); as l) {
+        <button matButton class="excluir" (click)="excluir(l)">Excluir lançamento</button>
+      }
+    }
+  `,
+  styles: `
+    .excluir {
+      --mat-button-text-label-text-color: var(--mat-sys-error);
     }
   `,
 })
@@ -43,6 +53,19 @@ export class LancamentoRapidoPage {
   );
   protected readonly cartoes = computed(() => this.dados.cartoes().map((c) => c.nome));
   protected readonly previstos = computed(() => this.store.emAberto(this.mes(), this.id()));
+
+  protected async excluir(l: Lancamento): Promise<void> {
+    await this.router.navigateByUrl('/mes');
+    await this.store.excluir(l.id);
+    this.avisar
+      .open('Lançamento excluído', 'Desfazer', { duration: 5000 })
+      .onAction()
+      // Salvar de novo com o mesmo id desfaz a exclusão.
+      .subscribe(() => {
+        const { id, updatedAt, deleted, ...dados } = l;
+        void this.store.salvar(dados, id);
+      });
+  }
 
   protected async salvar(lancamento: Dados<Lancamento>): Promise<void> {
     const edicao = this.id();

@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { anoDe, mesDe, rotuloMes } from '../../compartilhado/formatacao/datas';
+import { anoDe, mesDe, nomeMes, rotuloMes } from '../../compartilhado/formatacao/datas';
 import { reais } from '../../compartilhado/formatacao/numeros';
 import { Grafico } from '../../compartilhado/grafico/grafico';
 import { DadosStore } from '../../core/banco/dados-store';
@@ -29,6 +29,15 @@ export class ProjecaoPage {
   protected readonly inteiro = (centavos: number) =>
     Math.round(centavos / 100).toLocaleString('pt-BR');
   protected readonly rotuloMes = rotuloMes;
+  protected readonly nomeMes = nomeMes;
+
+  /** Uma pergunta por vez, em vez de tudo numa página só. */
+  protected readonly visoes = [
+    { id: 'saldo', nome: 'Saldo' },
+    { id: 'meses', nome: 'Meses' },
+    { id: 'categorias', nome: 'Categorias' },
+  ] as const;
+  protected readonly visao = signal<'saldo' | 'meses' | 'categorias'>('saldo');
 
   protected readonly comReajuste = signal(false);
   private readonly sem = computed(() => projetar(this.dados.dados(), false, this.dados.hoje()));

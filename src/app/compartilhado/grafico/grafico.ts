@@ -41,8 +41,8 @@ Chart.register(
 );
 Chart.defaults.font.family = 'system-ui, sans-serif';
 Chart.defaults.font.size = 12;
-Chart.defaults.color = '#666666';
-Chart.defaults.borderColor = '#e7e7e7';
+Chart.defaults.color = '#5d6967';
+Chart.defaults.borderColor = '#e9eded';
 
 /** Cores validadas para daltonismo, sempre usadas nesta ordem. */
 export const CORES = {

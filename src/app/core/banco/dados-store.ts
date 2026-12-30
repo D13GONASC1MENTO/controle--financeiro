@@ -1,40 +1,57 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { hojeIso } from '../../compartilhado/formatacao/datas';
+import { Sessao } from '../firebase/sessao';
 import { VALORES_INICIAIS } from '../modelos/configuracoes-iniciais';
-import {
-  Cartao,
-  Configuracao,
-  Meta,
-  Lancamento,
-  Parcelamento,
-  ProvisaoAnual,
-  Recorrencia,
-  Regra,
-  ValoresConfiguracao,
-} from '../modelos/registros';
+import { NOMES_ABAS, NomeAba, RegistrosPorAba, ValoresConfiguracao } from '../modelos/registros';
 import { DadosProjecao } from '../projecao/motor';
-import { BancoLocal } from './banco-local';
-import { consultaAoVivo } from './consulta-ao-vivo';
+import { BancoNuvem, Leitura } from './banco-nuvem';
 
-/** Registros ativos do celular em Signals, para todas as telas. */
+type Leituras = Partial<Record<NomeAba, Leitura>>;
+
+/** Os registros da conta em Signals, para todas as telas. */
 @Injectable({ providedIn: 'root' })
 export class DadosStore {
-  private readonly banco = inject(BancoLocal);
+  private readonly banco = inject(BancoNuvem);
+  private readonly sessao = inject(Sessao);
+  private readonly leituras = signal<Leituras>({});
+  private readonly _falha = signal('');
+  private readonly _online = signal(navigator.onLine);
 
-  private ativos<T extends { deleted: boolean }>(consulta: () => Promise<T[]>) {
-    return consultaAoVivo(async () => (await consulta()).filter((r) => !r.deleted), [] as T[]);
+  readonly falha = this._falha.asReadonly();
+  readonly online = this._online.asReadonly();
+  /** Já há o que mostrar, nem que seja a cópia do aparelho. */
+  readonly carregado = computed(() => NOMES_ABAS.every((aba) => this.leituras()[aba]));
+  /** O que está na tela foi conferido com o servidor. */
+  readonly conferido = computed(() => NOMES_ABAS.every((aba) => this.leituras()[aba]?.doServidor));
+  readonly pendentes = computed(() =>
+    NOMES_ABAS.reduce((s, aba) => s + (this.leituras()[aba]?.pendentes ?? 0), 0),
+  );
+
+  /** Um sinal por aba: mexer em Metas não recalcula o que só usa Lancamentos. */
+  private readonly porAba = Object.fromEntries(
+    NOMES_ABAS.map((aba) => [
+      aba,
+      computed(() => this.leituras()[aba]?.registros ?? [], { equal: mesmosRegistros }),
+    ]),
+  ) as unknown as { [A in NomeAba]: () => RegistrosPorAba[A][] };
+
+  /** Todos os registros de uma aba, inclusive os excluídos. */
+  todos<A extends NomeAba>(aba: A): RegistrosPorAba[A][] {
+    return this.porAba[aba]();
   }
 
-  readonly lancamentos = this.ativos<Lancamento>(() => this.banco.Lancamentos.toArray());
-  readonly recorrencias = this.ativos<Recorrencia>(() => this.banco.Recorrencias.toArray());
-  readonly parcelamentos = this.ativos<Parcelamento>(() => this.banco.Parcelamentos.toArray());
-  readonly provisoes = this.ativos<ProvisaoAnual>(() => this.banco.Provisoes_Anuais.toArray());
-  readonly cartoes = this.ativos<Cartao>(() => this.banco.Cartoes.toArray());
-  readonly metas = this.ativos<Meta>(() => this.banco.Metas.toArray());
-  readonly regras = this.ativos<Regra>(() => this.banco.Regras.toArray());
-  private readonly registrosConfig = this.ativos<Configuracao>(() =>
-    this.banco.Configuracoes.toArray(),
-  );
+  private ativos<A extends NomeAba>(aba: A) {
+    return computed(() => this.todos(aba).filter((r) => !r.deleted));
+  }
+
+  readonly lancamentos = this.ativos('Lancamentos');
+  readonly recorrencias = this.ativos('Recorrencias');
+  readonly parcelamentos = this.ativos('Parcelamentos');
+  readonly provisoes = this.ativos('Provisoes_Anuais');
+  readonly cartoes = this.ativos('Cartoes');
+  readonly metas = this.ativos('Metas');
+  readonly regras = this.ativos('Regras');
+  private readonly registrosConfig = this.ativos('Configuracoes');
 
   readonly configuracao = computed<ValoresConfiguracao>(() => ({
     ...VALORES_INICIAIS,
@@ -60,5 +77,44 @@ export class DadosStore {
 
   constructor() {
     document.addEventListener('visibilitychange', () => this._hoje.set(hojeIso()));
+    addEventListener('online', () => this._online.set(true));
+    addEventListener('offline', () => this._online.set(false));
+
+    const uid = computed(() => this.sessao.usuario()?.uid);
+    effect((aoTrocar) => {
+      const atual = uid();
+      untracked(() => {
+        this.leituras.set({});
+        this._falha.set('');
+      });
+      if (!atual) return;
+      const cancelar = NOMES_ABAS.map((aba) =>
+        this.banco.observar(
+          atual,
+          aba,
+          (leitura) => this.leituras.update((l) => ({ ...l, [aba]: leitura })),
+          (erro) => this.informarFalha(erro),
+        ),
+      );
+      aoTrocar(() => cancelar.forEach((c) => c()));
+    });
   }
+
+  informarFalha(erro: unknown): void {
+    console.error(erro);
+    const codigo = (erro as { code?: string }).code;
+    this._falha.set(
+      codigo === 'permission-denied'
+        ? 'O servidor recusou o acesso. A última alteração pode não ter sido salva. Confira se as regras do Firestore foram publicadas.'
+        : 'Falha ao falar com o servidor. A última alteração pode não ter sido salva.',
+    );
+  }
+}
+
+/** Avisos só de sincronização chegam com o mesmo conteúdo e não devem refazer as contas. */
+function mesmosRegistros(a: { id: string }[], b: { id: string }[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((r, i) => r.id === b[i].id && JSON.stringify(r) === JSON.stringify(b[i]))
+  );
 }

@@ -18,7 +18,7 @@ export interface Padrao {
 
 /**
  * Nomes comuns em faturas brasileiras. É só um palpite inicial: a sua marcação
- * sempre vence. A mesma lista existe no Apps Script.
+ * sempre vence.
  */
 export const PADROES: Padrao[] = [
   {

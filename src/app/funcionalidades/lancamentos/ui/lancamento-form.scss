@@ -1,6 +1,6 @@
 :host {
   display: grid;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -8,37 +8,43 @@
   display: block;
   text-align: center;
   font:
-    600 40px/1.2 system-ui,
+    600 46px/1.15 system-ui,
     sans-serif;
+  letter-spacing: -0.03em;
 }
 .zero {
   color: var(--mat-sys-outline);
 }
 
-details {
-  display: grid;
-}
-summary {
-  padding: 8px 0;
-  cursor: pointer;
-}
 details > :not(summary) {
   margin-bottom: 8px;
   width: 100%;
   box-sizing: border-box;
 }
-label {
-  display: grid;
-  gap: 4px;
-}
 
 // Fica sempre visível, logo acima da barra de navegação.
 .salvar {
   position: sticky;
-  bottom: calc(72px + env(safe-area-inset-bottom));
+  bottom: calc(76px + env(safe-area-inset-bottom));
   height: 52px;
   z-index: 1;
 }
 .salvar:disabled {
   background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface-variant);
+}
+@media (min-width: 900px) {
+  .salvar {
+    bottom: 16px;
+  }
+}
+// Apagado, o botão não precisa ficar à vista cobrindo os campos.
+.salvar:disabled {
+  position: static;
+}
+// Em telas baixas, a data ainda cabe acima do botão.
+@media (max-height: 740px) {
+  :host {
+    gap: 9px;
+  }
 }

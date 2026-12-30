@@ -26,27 +26,27 @@ function valorNaoNegativo(controle: AbstractControl<string>): ValidationErrors |
   imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   template: `
     <form [formGroup]="form" (ngSubmit)="enviar()">
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Saldo inicial (R$)</mat-label>
         <input matInput formControlName="saldoInicial" inputmode="text" />
         <mat-error>Use um valor como 1.234,56.</mat-error>
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Data do saldo inicial</mat-label>
         <input matInput formControlName="dataSaldoInicial" type="date" />
         <mat-error>Informe a data.</mat-error>
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Meta de economia por mês (R$)</mat-label>
         <input matInput formControlName="metaEconomiaMensal" inputmode="decimal" />
         <mat-error>Use um valor como 500,00.</mat-error>
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Meta de economia por ano (R$)</mat-label>
         <input matInput formControlName="metaEconomiaAnual" inputmode="decimal" />
         <mat-error>Use um valor como 6.000,00.</mat-error>
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Projetar até o ano</mat-label>
         <input matInput formControlName="anoFinalProjecao" type="number" inputmode="numeric" />
         <mat-error>Use um ano entre 2027 e 2100.</mat-error>
@@ -76,7 +76,7 @@ export class MetasForm {
   });
 
   constructor() {
-    // Mostra o que vier da planilha, sem atropelar uma edição em andamento.
+    // Mostra o que vier de outro aparelho, sem atropelar uma edição em andamento.
     effect(() => {
       const v = this.valores();
       if (this.form.dirty) return;

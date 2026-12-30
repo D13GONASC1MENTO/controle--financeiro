@@ -5,7 +5,6 @@ import { diaMes } from '../../../compartilhado/formatacao/datas';
 import { reais } from '../../../compartilhado/formatacao/numeros';
 import { CATEGORIAS } from '../../../compartilhado/formatacao/rotulos';
 import { classificar } from '../../../core/analise/classificar';
-import { BancoLocal } from '../../../core/banco/banco-local';
 import { DadosStore } from '../../../core/banco/dados-store';
 import { Repositorio } from '../../../core/banco/repositorio';
 import { previstosDoMes } from '../../../core/projecao/previstos';
@@ -21,7 +20,6 @@ import { Proposta, propor } from './sugestoes';
   styleUrl: './importar.scss',
 })
 export class ImportarExtrato {
-  private readonly banco = inject(BancoLocal);
   private readonly dados = inject(DadosStore);
   private readonly repositorio = inject(Repositorio);
   private readonly alertas = inject(AlertasStore);
@@ -48,20 +46,20 @@ export class ImportarExtrato {
       const extrato = lerExtrato(decodificar(await arquivo.arrayBuffer()));
       this.extrato.set(extrato);
       this.inverter.set(extrato.inverterSugerido);
-      await this.montar();
+      this.montar();
     } catch (e) {
       this.erro.set(e instanceof Error ? e.message : 'Não consegui ler o arquivo.');
     }
   }
 
-  protected async trocarSinal(inverter: boolean): Promise<void> {
+  protected trocarSinal(inverter: boolean): void {
     this.inverter.set(inverter);
-    await this.montar();
+    this.montar();
   }
 
-  private async montar(): Promise<void> {
+  private montar(): void {
     // Inclui os excluídos, para não trazer de volta o que você apagou.
-    const existentes = await this.banco.Lancamentos.toArray();
+    const existentes = this.dados.todos('Lancamentos');
     this.propostas.set(
       propor(
         this.extrato()!.linhas,
@@ -73,9 +71,9 @@ export class ImportarExtrato {
     );
   }
 
-  protected async trocarCartao(id: string): Promise<void> {
+  protected trocarCartao(id: string): void {
     this.cartao.set(id);
-    await this.montar();
+    this.montar();
   }
 
   protected categorias(p: Proposta): string[] {

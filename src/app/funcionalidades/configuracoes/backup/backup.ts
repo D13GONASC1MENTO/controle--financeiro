@@ -4,7 +4,7 @@ export interface Backup {
   app: 'controle-financeiro';
   versao: 1;
   exportadoEm: string;
-  dados: Record<NomeAba, Omit<Registro, 'syncStatus'>[]>;
+  dados: Record<NomeAba, Registro[]>;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { diaMes, rotuloMes } from '../../compartilhado/formatacao/datas';
+import { diaMes } from '../../compartilhado/formatacao/datas';
 import { reais } from '../../compartilhado/formatacao/numeros';
 import { Campo, CamposForm, ValoresCampos } from '../../compartilhado/formularios/campos-form';
 import { DadosStore } from '../../core/banco/dados-store';
@@ -21,6 +21,24 @@ const CAMPOS: Campo[] = [
   selector: 'app-cartoes-page',
   imports: [CamposForm, MatButtonModule],
   templateUrl: './cartoes-page.html',
+  styles: `
+    .trilho {
+      margin: 12px 0 6px;
+    }
+    details {
+      border-top: 1px solid var(--mat-sys-outline-variant);
+    }
+    p + details {
+      margin-top: 12px;
+    }
+    summary b {
+      margin-left: auto;
+      font-weight: 600;
+    }
+    summary::after {
+      margin-left: 4px;
+    }
+  `,
 })
 export class CartoesPage {
   private readonly dados = inject(DadosStore);
@@ -30,7 +48,7 @@ export class CartoesPage {
   protected readonly campos = CAMPOS;
   protected readonly reais = reais;
   protected readonly diaMes = diaMes;
-  protected readonly rotuloMes = rotuloMes;
+  protected readonly min = Math.min;
   protected readonly edicao = signal<{ id?: string; valores: ValoresCampos } | null>(null);
 
   protected readonly cartoes = computed(() => {
@@ -78,7 +96,7 @@ export class CartoesPage {
       const compras = this.dados.lancamentos().filter((l) => l.formaPagamento === anterior);
       await this.repositorio.salvarVarios(
         'Lancamentos',
-        compras.map(({ id, updatedAt, syncStatus, deleted, ...dados }) => ({
+        compras.map(({ id, updatedAt, deleted, ...dados }) => ({
           id,
           dados: { ...dados, formaPagamento: nome },
         })),
