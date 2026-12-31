@@ -1,9 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { reais } from '../../compartilhado/formatacao/numeros';
 import { NOME_DA_ABA } from '../../compartilhado/formatacao/rotulos';
-import { BancoLocal } from '../../core/banco/banco-local';
-import { consultaAoVivo } from '../../core/banco/consulta-ao-vivo';
+import { DadosStore } from '../../core/banco/dados-store';
 import { Repositorio } from '../../core/banco/repositorio';
 import { NomeAba } from '../../core/modelos/registros';
 
@@ -44,18 +43,15 @@ interface Excluido {
   `,
 })
 export class LixeiraPage {
-  private readonly banco = inject(BancoLocal);
+  private readonly dados = inject(DadosStore);
   private readonly repositorio = inject(Repositorio);
   protected readonly nomes = NOME_DA_ABA;
 
   /** Os 100 excluídos mais recentes. */
-  protected readonly itens = consultaAoVivo(async () => {
+  protected readonly itens = computed(() => {
     const lista: Excluido[] = [];
     for (const aba of ABAS) {
-      for (const r of await this.banco
-        .tabela(aba)
-        .filter((r) => r.deleted)
-        .toArray()) {
+      for (const r of this.dados.todos(aba).filter((r) => r.deleted)) {
         const c = r as unknown as Record<string, unknown>;
         const valor = c['valor'] ?? c['valorParcela'] ?? c['valorEstimado'] ?? c['valorAlvo'];
         const nome = String(c['descricao'] || c['nome'] || c['categoria'] || 'Sem nome');
@@ -69,10 +65,10 @@ export class LixeiraPage {
       }
     }
     return lista.sort((a, b) => b.quando.localeCompare(a.quando)).slice(0, 100);
-  }, [] as Excluido[]);
+  });
 
   protected async restaurar(x: Excluido): Promise<void> {
-    const { id, updatedAt, syncStatus, deleted, ...dados } = x.registro as Record<string, unknown>;
+    const { id, updatedAt, deleted, ...dados } = x.registro as Record<string, unknown>;
     await this.repositorio.salvar(x.aba, dados as never, x.id);
   }
 }

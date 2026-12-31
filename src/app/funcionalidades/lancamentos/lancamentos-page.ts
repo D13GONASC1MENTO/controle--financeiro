@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
-import { diaMes, mesDe, rotuloMes, somarMeses } from '../../compartilhado/formatacao/datas';
+import { diaMes, mesDe, nomeDia, nomeMes } from '../../compartilhado/formatacao/datas';
 import { reais } from '../../compartilhado/formatacao/numeros';
 import { AJUSTE_DE_SALDO } from '../../compartilhado/formatacao/rotulos';
 import { Icone } from '../../compartilhado/icones/icone';
@@ -15,23 +15,57 @@ import { LancamentosStore } from './lancamentos-store';
   selector: 'app-lancamentos-page',
   imports: [RouterLink, MatButtonModule, Icone],
   templateUrl: './lancamentos-page.html',
+  styles: `
+    h3 {
+      margin: 12px 0 6px;
+      color: var(--mat-sys-on-surface-variant);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    h2 + h3 {
+      margin-top: 0;
+    }
+    .hoje {
+      justify-self: center;
+      margin: -12px 0;
+    }
+    // A linha inteira abre o lançamento, não só o texto.
+    li {
+      position: relative;
+    }
+    a.principal::after {
+      content: '';
+      position: absolute;
+      inset: 0 -16px;
+    }
+  `,
 })
 export class LancamentosPage {
   private readonly dados = inject(DadosStore);
   private readonly store = inject(LancamentosStore);
   private readonly avisar = inject(MatSnackBar);
 
-  protected readonly mes = signal(mesDe(this.dados.hoje()));
-  protected readonly rotulo = computed(() => rotuloMes(this.mes()));
+  protected readonly hoje = this.dados.hoje;
+  private readonly mes = this.store.mes;
+  protected readonly mesAtual = computed(() => this.mes() === mesDe(this.hoje()));
+  protected readonly rotulo = computed(() => nomeMes(this.mes()));
   protected readonly reais = reais;
-  protected readonly diaMes = diaMes;
+  protected readonly nomeDia = nomeDia;
 
-  protected readonly lancamentos = computed(() =>
+  private readonly lancamentos = computed(() =>
     this.dados
       .lancamentos()
       .filter((l) => mesDe(l.data) === this.mes())
       .sort((a, b) => b.data.localeCompare(a.data) || b.updatedAt.localeCompare(a.updatedAt)),
   );
+  protected readonly dias = computed(() => {
+    const dias: { data: string; itens: Lancamento[] }[] = [];
+    for (const l of this.lancamentos()) {
+      if (dias.at(-1)?.data !== l.data) dias.push({ data: l.data, itens: [] });
+      dias.at(-1)!.itens.push(l);
+    }
+    return dias;
+  });
   protected readonly emAberto = computed(() =>
     this.store.emAberto(this.mes()).sort((a, b) => a.data.localeCompare(b.data)),
   );
@@ -44,7 +78,18 @@ export class LancamentosPage {
   });
 
   protected andar(passo: number): void {
-    this.mes.update((m) => somarMeses(m, passo));
+    this.store.andar(passo);
+  }
+
+  protected irParaHoje(): void {
+    this.mes.set(mesDe(this.hoje()));
+  }
+
+  protected prazo(p: Movimento): string {
+    if (p.grupo === 'provisao') return 'Gasto anual';
+    if (p.grupo === 'parcela') return 'Parcela';
+    if (p.tipo === 'receita') return `Previsto para ${diaMes(p.data)}`;
+    return `${p.data < this.hoje() ? 'Venceu' : 'Vence'} ${diaMes(p.data)}`;
   }
 
   /** Cria o lançamento ligado ao item previsto, para ele não ser somado duas vezes. */
@@ -71,17 +116,5 @@ export class LancamentosPage {
       )
       .onAction()
       .subscribe(() => void this.store.excluir(id));
-  }
-
-  protected async excluir(l: Lancamento): Promise<void> {
-    await this.store.excluir(l.id);
-    this.avisar
-      .open('Lançamento excluído', 'Desfazer', { duration: 5000 })
-      .onAction()
-      // Salvar de novo com o mesmo id desfaz a exclusão.
-      .subscribe(() => {
-        const { id, updatedAt, syncStatus, deleted, ...dados } = l;
-        void this.store.salvar(dados, id);
-      });
   }
 }

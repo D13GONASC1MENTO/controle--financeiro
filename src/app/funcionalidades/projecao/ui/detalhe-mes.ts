@@ -47,7 +47,7 @@ import { Secao } from '../resumos';
     }
     @for (p of terminam(); track p.id) {
       <p class="fim">
-        ✓ Última parcela de {{ p.descricao }}: depois sobram {{ reais(p.valorParcela) }} a mais por
+        Última parcela de {{ p.descricao }}: depois sobram {{ reais(p.valorParcela) }} a mais por
         mês.
       </p>
     }
@@ -58,7 +58,7 @@ import { Secao } from '../resumos';
       min-width: 0;
     }
     .totais {
-      margin: 8px 0;
+      margin: 12px 0;
     }
     .totais div,
     h3,
@@ -76,10 +76,11 @@ import { Secao } from '../resumos';
       white-space: nowrap;
     }
     h3 {
-      margin: 14px 0 4px;
+      margin: 18px 0 4px;
       padding-bottom: 4px;
-      border-bottom: 2px solid var(--mat-sys-outline-variant);
-      font: var(--mat-sys-title-small);
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      font-size: 15px;
+      font-weight: 600;
     }
     ul {
       list-style: none;
@@ -96,12 +97,9 @@ import { Secao } from '../resumos';
     li span:last-child {
       white-space: nowrap;
     }
-    .negativo {
-      color: var(--mat-sys-error);
-    }
     .fim {
-      color: #006c10;
-      font-weight: 500;
+      margin-top: 12px;
+      color: var(--positivo);
     }
   `,
 })

@@ -12,7 +12,6 @@ import { previstosDoMes } from './previstos';
 const base = (id: string): RegistroBase => ({
   id,
   updatedAt: '2026-12-01T00:00:00.000Z',
-  syncStatus: 'synced',
   deleted: false,
 });
 const salario: Recorrencia = {

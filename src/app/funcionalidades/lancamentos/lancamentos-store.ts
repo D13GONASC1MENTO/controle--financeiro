@@ -1,5 +1,5 @@
-import { Injectable, computed, inject } from '@angular/core';
-import { somarDias } from '../../compartilhado/formatacao/datas';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { mesDe, somarDias, somarMeses } from '../../compartilhado/formatacao/datas';
 import { AJUSTE_DE_SALDO, CATEGORIAS } from '../../compartilhado/formatacao/rotulos';
 import { DadosStore } from '../../core/banco/dados-store';
 import { Repositorio } from '../../core/banco/repositorio';
@@ -15,6 +15,13 @@ import {
 export class LancamentosStore {
   private readonly dados = inject(DadosStore);
   private readonly repositorio = inject(Repositorio);
+
+  /** Mês aberto na tela Mês; continua o mesmo ao voltar de uma edição. */
+  readonly mes = signal(mesDe(this.dados.hoje()));
+
+  andar(passo: number): void {
+    this.mes.update((m) => somarMeses(m, passo));
+  }
 
   /** Categorias mais usadas nos últimos 90 dias primeiro, para acertar no primeiro toque. */
   readonly categorias = computed<Record<TipoMovimento, string[]>>(() => {

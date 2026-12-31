@@ -7,7 +7,6 @@ import { vencimentoDaCompra } from './previstos';
 
 const base = {
   updatedAt: '2027-01-01T00:00:00.000Z',
-  syncStatus: 'synced' as const,
   deleted: false,
 };
 const cartao: Cartao = {

@@ -22,6 +22,7 @@ const RESERVA = 'Reserva de emergência';
   selector: 'app-metas-page',
   imports: [CamposForm, MatButtonModule],
   templateUrl: './metas-page.html',
+  styles: '.trilho { margin: 4px 0 10px; }',
 })
 export class MetasPage {
   private readonly dados = inject(DadosStore);

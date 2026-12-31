@@ -1,14 +1,10 @@
-/** Situação de um registro em relação à planilha. */
-export type SyncStatus = 'pending' | 'synced' | 'error';
-
 export type TipoMovimento = 'receita' | 'despesa';
 export type StatusLancamento = 'pago' | 'pendente';
 
-/** Campos presentes em todo registro guardado no celular. */
+/** Campos presentes em todo registro guardado. */
 export interface RegistroBase {
   id: string; // UUID em minúsculas
   updatedAt: string; // instante ISO em UTC
-  syncStatus: SyncStatus; // só existe no celular
   deleted: boolean;
 }
 
@@ -91,7 +87,7 @@ export interface Regra extends RegistroBase {
   reducaoPct: number;
 }
 
-/** Valores já tipados da aba Configuracoes. */
+/** Valores já tipados de Configuracoes. */
 export interface ValoresConfiguracao {
   saldoInicial: number;
   dataSaldoInicial: string;
@@ -101,7 +97,7 @@ export interface ValoresConfiguracao {
 }
 export type ChaveConfiguracao = keyof ValoresConfiguracao;
 
-/** Liga o nome de cada aba da planilha ao tipo dos seus registros. */
+/** Liga cada aba (coleção na nuvem e aba na planilha exportada) ao tipo dos seus registros. */
 export interface RegistrosPorAba {
   Lancamentos: Lancamento;
   Recorrencias: Recorrencia;

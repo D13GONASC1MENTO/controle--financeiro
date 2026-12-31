@@ -8,22 +8,26 @@
   />
 } @else {
   <button matButton="filled" (click)="novo()">Novo cartão</button>
-  <p>Compra feita com o cartão pesa no saldo só no vencimento da fatura.</p>
+  <p class="dica">Compra feita com o cartão pesa no saldo só no vencimento da fatura.</p>
   @for (c of cartoes(); track c.cartao.id) {
     <section class="cartao">
       <h2>{{ c.cartao.nome }}</h2>
-      <p>Fecha dia {{ c.cartao.diaFechamento }}, vence dia {{ c.cartao.diaVencimento }}</p>
+      <p class="dica">
+        Fecha dia {{ c.cartao.diaFechamento }}, vence dia {{ c.cartao.diaVencimento }}
+      </p>
       @if (c.cartao.limite) {
-        <p>
-          Limite disponível: {{ reais(c.cartao.limite - c.usado / 100) }} de
-          {{ reais(c.cartao.limite) }}
+        <div class="trilho">
+          <i [style.width.%]="min(100, c.usado / c.cartao.limite)"></i>
+        </div>
+        <p class="dica">
+          {{ reais(c.cartao.limite - c.usado / 100) }} livres de {{ reais(c.cartao.limite) }}
         </p>
       }
       @for (f of c.faturas; track f.vencimento) {
         <details [open]="$first">
           <summary>
-            {{ rotuloMes(f.vencimento.slice(0, 7)) }}: {{ reais(f.total / 100) }} (vence
-            {{ diaMes(f.vencimento) }})
+            <span>Vence {{ diaMes(f.vencimento) }}/{{ f.vencimento.slice(2, 4) }}</span>
+            <b>{{ reais(f.total / 100) }}</b>
           </summary>
           <ul class="lista">
             @for (i of f.compras; track $index) {
@@ -37,7 +41,7 @@
           </ul>
         </details>
       } @empty {
-        <p>Nenhuma fatura a vencer.</p>
+        <p class="dica">Nenhuma fatura a vencer.</p>
       }
       <button matButton (click)="editar(c.cartao)">Editar</button>
       <button matButton (click)="excluir(c.cartao)">Excluir</button>

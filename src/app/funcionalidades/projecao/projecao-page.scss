@@ -1,62 +1,21 @@
-.filtros {
+.meta {
   display: grid;
   gap: 8px;
-  min-width: 0;
-}
-p {
-  margin: 0;
+
+  h2 {
+    margin: 0;
+  }
 }
 .dica {
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
   margin: 4px 0;
-}
-.destaque {
-  background: #1f4e5f;
-  border-color: #1f4e5f;
-  color: #fff;
-}
-.saldo {
-  font:
-    700 34px/1.25 system-ui,
-    sans-serif;
-}
-.destaque .negativo {
-  color: #ffb4ab;
-}
-.indicadores {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.indicadores section {
-  padding: 12px;
-}
-.indicadores p {
-  color: var(--mat-sys-on-surface-variant);
-}
-.indicadores b {
-  font:
-    600 18px/1.4 system-ui,
-    sans-serif;
-  overflow-wrap: anywhere;
-}
-.negativo {
-  color: var(--mat-sys-error);
-}
-.trilho {
-  height: 10px;
-  border-radius: 4px;
-  background: var(--mat-sys-surface-container-highest);
-  margin-bottom: 6px;
-}
-.trilho i {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: #00b894;
 }
 .rolagem {
   overflow-x: auto;
-  font-size: 13px;
+  font-size: 14px;
+}
+.rolagem + p {
+  margin-top: 12px;
+}
+.segmentos + app-grafico {
+  margin-top: 16px;
 }

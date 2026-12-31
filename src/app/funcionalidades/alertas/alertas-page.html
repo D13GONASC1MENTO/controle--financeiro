@@ -1,12 +1,12 @@
 <h1>Alertas</h1>
 
 @if (folga(); as f) {
-  <section class="cartao destaque">
+  <section class="destaque">
     <p>Pode gastar até {{ f.ate }}</p>
-    <p class="grande">{{ reais(f.centavos / 100) }}</p>
+    <p class="grande" [class.negativo]="f.centavos < 0">{{ reais(f.centavos / 100) }}</p>
     <p>
-      {{ f.temEntrada ? 'até a próxima receita' : 'até o fim do mês' }}, já descontadas as contas do
-      período
+      Já descontadas as contas até
+      {{ f.temEntrada ? 'a próxima receita' : 'o fim do mês' }}.
     </p>
   </section>
 } @else {
@@ -25,78 +25,86 @@
   </button>
 </div>
 
-<section class="cartao" aria-label="Atenção">
-  @for (a of analise().alertas; track a.texto) {
-    <p class="alerta" [class.grave]="a.grave">{{ a.grave ? '⚠' : 'ℹ' }} {{ a.texto }}</p>
-  } @empty {
-    <p>Nada chamando atenção neste mês.</p>
-  }
-</section>
+@if (analise().alertas.length) {
+  <ul class="lista avisos" aria-label="Atenção">
+    @for (a of analise().alertas; track a.texto) {
+      <li><i [class.grave]="a.grave"></i>{{ a.texto }}</li>
+    }
+  </ul>
+} @else {
+  <p class="dica">Nada chamando atenção neste mês.</p>
+}
 
 @if (superfluos().length) {
   <section class="cartao">
-    <h2>Supérfluos: {{ reais(analise().superfluo / 100) }}</h2>
+    <header>
+      <h2>Dá para cortar</h2>
+      <b>{{ reais(analise().superfluo / 100) }}</b>
+    </header>
     @if (analise().economia) {
-      <p class="ganho">
+      <p class="receita">
         Cumprindo as metas, sobram {{ reais(analise().economia / 100) }} por mês e
         {{ reais((analise().economia * 12) / 100) }} por ano.
       </p>
     } @else {
-      <p class="dica">Escolha quanto cortar de cada um para ver quanto sobra.</p>
+      <p class="dica">Toque em um gasto para definir quanto cortar.</p>
     }
-    <ul>
-      @for (g of superfluos(); track g.chave) {
-        <li>
-          <div class="linha">
-            <span>{{ g.descricao }}{{ g.vezes > 1 ? ' (' + g.vezes + 'x)' : '' }}</span>
-            <b>{{ reais(g.centavos / 100) }}</b>
-          </div>
-          <small>
-            {{ g.categoria }}{{ g.marcado ? '' : ' · sugestão do app'
-            }}{{ g.media !== null ? ' · média ' + reais(g.media / 100) : '' }}
-          </small>
-          @if (g.teto !== null) {
-            <small>Meta: no máximo {{ reais(g.teto / 100) }} por mês</small>
+    @for (g of superfluos(); track g.chave) {
+      <details>
+        <summary>
+          <span class="nome"
+            >{{ g.descricao }}{{ g.vezes > 1 ? ' (' + g.vezes + 'x)' : '' }}
+            <small
+              >{{ g.categoria
+              }}{{ g.teto !== null ? ' · meta de até ' + reais(g.teto / 100) : '' }}</small
+            >
+          </span>
+          <b>{{ reais(g.centavos / 100) }}</b>
+        </summary>
+        <div class="acoes">
+          @if (g.media !== null) {
+            <small>Sua média é {{ reais(g.media / 100) }} por mês.</small>
           }
           <div class="chips" role="group" [attr.aria-label]="'Quanto cortar de ' + g.descricao">
-            <span>Cortar</span>
             @for (c of cortes; track c) {
               <button
                 type="button"
                 [attr.aria-pressed]="g.reducaoPct === c"
                 (click)="store.marcar(g.descricao, true, c)"
               >
-                {{ c }}%
+                {{ c ? 'Cortar ' + c + '%' : 'Manter' }}
               </button>
             }
           </div>
           <button matButton type="button" (click)="store.marcar(g.descricao, false, 0)">
-            É essencial
+            É essencial, tirar daqui
           </button>
-        </li>
-      }
-    </ul>
+        </div>
+      </details>
+    }
   </section>
 }
 
 @if (demais().length) {
   <section class="cartao">
     <h2>Onde mais vai o dinheiro</h2>
-    <ul>
-      @for (g of demais(); track g.chave) {
-        <li>
-          <div class="linha">
-            <span>{{ g.descricao }}{{ g.vezes > 1 ? ' (' + g.vezes + 'x)' : '' }}</span>
-            <b>{{ reais(g.centavos / 100) }}</b>
-          </div>
-          <span class="barra"
-            ><i [style.width.%]="(g.centavos / demais()[0].centavos) * 100"></i
-          ></span>
+    @for (g of demais(); track g.chave) {
+      <details>
+        <summary>
+          <span class="nome"
+            >{{ g.descricao }}{{ g.vezes > 1 ? ' (' + g.vezes + 'x)' : '' }}
+            <span class="trilho"
+              ><i [style.width.%]="(g.centavos / demais()[0].centavos) * 100"></i
+            ></span>
+          </span>
+          <b>{{ reais(g.centavos / 100) }}</b>
+        </summary>
+        <div class="acoes">
           <button matButton type="button" (click)="store.marcar(g.descricao, true, 0)">
             Marcar como supérfluo
           </button>
-        </li>
-      }
-    </ul>
+        </div>
+      </details>
+    }
   </section>
 }

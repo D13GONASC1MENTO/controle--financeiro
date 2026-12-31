@@ -1,11 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Icone } from '../../compartilhado/icones/icone';
 import { DadosStore } from '../../core/banco/dados-store';
-import { Sincronizacao } from '../../core/sincronizacao/sincronizacao';
 
 @Component({
   selector: 'app-mais-page',
-  imports: [RouterLink],
+  imports: [RouterLink, Icone],
   template: `
     <h1>Mais</h1>
     @if (passos().some(pendente)) {
@@ -26,15 +26,29 @@ import { Sincronizacao } from '../../core/sincronizacao/sincronizacao';
           <a class="principal" [routerLink]="i.rota"
             >{{ i.nome }}<small>{{ i.detalhe }}</small></a
           >
+          <app-icone nome="proximo" />
         </li>
       }
     </ul>
   `,
-  styles: 'a { text-decoration: none; color: inherit; }',
+  styles: `
+    app-icone {
+      width: 18px;
+      height: 18px;
+      color: var(--mat-sys-outline);
+    }
+    li {
+      position: relative;
+    }
+    a::after {
+      content: '';
+      position: absolute;
+      inset: 0 -16px;
+    }
+  `,
 })
 export class MaisPage {
   private readonly dados = inject(DadosStore);
-  private readonly sync = inject(Sincronizacao);
 
   protected readonly itens = [
     { rota: '/planejar', nome: 'Planejar', detalhe: 'Contas fixas, parcelas e gastos anuais' },
@@ -48,15 +62,14 @@ export class MaisPage {
       detalhe: 'Juros, à vista ou parcelado, financiar',
     },
     { rota: '/lixeira', nome: 'Lixeira', detalhe: 'Recuperar o que foi excluído' },
-    { rota: '/configuracoes', nome: 'Configurações', detalhe: 'Saldo, planilha, extrato e backup' },
+    {
+      rota: '/configuracoes',
+      nome: 'Configurações',
+      detalhe: 'Conta, saldo, extrato, planilha e backup',
+    },
   ];
 
   protected readonly passos = computed(() => [
-    {
-      nome: 'Ligar o app à planilha',
-      rota: '/configuracoes',
-      feito: !!this.sync.ultimaSincronizacao?.(),
-    },
     {
       nome: 'Informar o saldo de hoje',
       rota: '/configuracoes',

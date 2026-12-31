@@ -41,10 +41,11 @@ import { Categoria } from '../resumos';
     }
     summary {
       display: grid;
-      gap: 4px;
+      gap: 6px;
       padding: 8px 0;
-      cursor: pointer;
-      list-style: none;
+    }
+    summary::after {
+      display: none;
     }
     .topo,
     li {
@@ -73,7 +74,7 @@ import { Categoria } from '../resumos';
     }
     .barra {
       display: block;
-      height: 6px;
+      height: 4px;
       border-radius: 4px;
       background: var(--mat-sys-surface-container);
     }

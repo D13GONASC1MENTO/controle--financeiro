@@ -14,128 +14,281 @@ html {
         tertiary: mat.$blue-palette,
       ),
       typography: (
-        plain-family: 'Roboto, system-ui, sans-serif',
-        brand-family: 'Roboto, system-ui, sans-serif',
+        plain-family: 'system-ui, sans-serif',
+        brand-family: 'system-ui, sans-serif',
       ),
       density: 0,
     )
   );
+
+  // Uma cor de destaque só; o resto é neutro.
+  --mat-sys-primary: #1f4e5f;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-secondary-container: #e0eaed;
+  --mat-sys-on-secondary-container: #1f4e5f;
+  --mat-sys-surface: #f6f7f7;
+  --mat-sys-on-surface: #17211f;
+  --mat-sys-on-surface-variant: #5d6967;
+  --mat-sys-surface-container: #eaeeed;
+  --mat-sys-surface-container-highest: #dfe5e4;
+  --mat-sys-outline: #87928f;
+  --mat-sys-outline-variant: #e3e8e7;
+  --mat-sys-error: #b3261e;
+  --papel: #ffffff;
+  --positivo: #1a7048;
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
-  height: 100%;
+  min-height: 100%;
+  color-scheme: light;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
 }
-/* You can add global styles to this file, and also import other style files */
 
-// Formulários do app: um campo por linha, na largura toda.
-form {
-  display: grid;
-  gap: 8px;
-  padding-top: 4px;
+:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
 }
 
-// Peças usadas por várias telas.
+// Cada tela: blocos empilhados com o mesmo respiro.
 router-outlet + * {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 16px;
 }
 
 h1 {
-  margin: 4px 0;
-  font: var(--mat-sys-headline-small);
+  margin: 0;
+  font:
+    600 26px/1.25 system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
 }
 h2 {
   margin: 0 0 8px;
-  font: var(--mat-sys-title-medium);
+  font:
+    600 16px/1.4 system-ui,
+    sans-serif;
+}
+p {
+  margin: 0;
+}
+small,
+.dica {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 13px;
+}
+a {
+  color: var(--mat-sys-primary);
+}
+.falha,
+.negativo {
+  color: var(--mat-sys-error);
+}
+.receita {
+  color: var(--positivo);
+}
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-input:not([type='checkbox']),
-select {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 8px;
-  background: var(--mat-sys-surface);
-  color: inherit;
-  font: inherit;
-  font-size: 16px;
-  min-width: 0;
-  max-width: 100%;
+// ---------------------------------------------------------------- formulários
+form {
+  display: grid;
+  gap: 12px;
 }
 label {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
-
-.cartao {
-  padding: 16px;
+input:not([type='checkbox'], [matInput]),
+select {
+  box-sizing: border-box;
+  min-height: 46px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 12px;
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 12px;
-  min-width: 0;
+  background: var(--papel);
+  color: inherit;
+  font: inherit;
+  font-size: 16px; // menor que isso, o iPhone dá zoom ao tocar
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--mat-sys-primary);
+}
+input[type='file']:not([matInput]) {
+  width: 100%;
+  padding: 7px;
+  font-size: 14px;
+  color: var(--mat-sys-on-surface-variant);
+}
+input::file-selector-button {
+  min-height: 30px;
+  margin-right: 10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface);
+  font: inherit;
 }
 
-.chips,
-.segmentos {
-  display: flex;
-  gap: 6px;
+// ---------------------------------------------------------------- blocos
+.cartao {
   min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--papel);
+}
 
+// O número mais importante da tela, sem moldura.
+.destaque {
+  display: grid;
+  gap: 2px;
+  color: var(--mat-sys-on-surface-variant);
+
+  .grande {
+    color: var(--mat-sys-on-surface);
+    font:
+      600 38px/1.15 system-ui,
+      sans-serif;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  .grande.negativo {
+    color: var(--mat-sys-error);
+  }
+}
+
+.indicadores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+
+  p {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 13px;
+  }
+  b {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.trilho {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--mat-sys-surface-container);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--mat-sys-primary);
+  }
+}
+
+// ---------------------------------------------------------------- escolhas
+.chips {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  // Espaço para o contorno de foco não ser cortado pela rolagem.
+  margin: -3px;
+  padding: 3px;
+
+  &.quebra {
+    flex-wrap: wrap;
+  }
   button {
     flex: none;
     min-height: 40px;
     padding: 0 14px;
-    border: 1px solid var(--mat-sys-outline-variant);
-    border-radius: 20px;
-    background: transparent;
+    border: 0;
+    border-radius: 12px;
+    background: var(--mat-sys-surface-container);
     color: inherit;
     font: inherit;
+    cursor: pointer;
   }
   button[aria-pressed='true'] {
     background: var(--mat-sys-primary);
-    border-color: var(--mat-sys-primary);
     color: var(--mat-sys-on-primary);
   }
+  input {
+    flex: 1;
+    min-height: 40px;
+  }
 }
-.chips {
-  overflow-x: auto;
-  scrollbar-width: none;
+.segmentos {
+  display: flex;
+  min-width: 0;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--mat-sys-surface-container);
+
+  button {
+    flex: 1;
+    min-height: 38px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 11px;
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    font: inherit;
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] {
+    background: var(--papel);
+    color: var(--mat-sys-on-surface);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(23 33 31 / 12%);
+  }
 }
-.chips input {
-  flex: 1;
-  min-height: 40px;
-}
-.segmentos button {
-  flex: 1;
-  padding: 0 6px;
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
+// ---------------------------------------------------------------- listas
 .lista {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 2px 16px;
+  border-radius: 16px;
+  background: var(--papel);
 
   li {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    gap: 10px;
+    min-height: 40px;
+    padding: 9px 0;
+  }
+  li + li {
+    border-top: 1px solid var(--mat-sys-outline-variant);
   }
   .principal {
     flex: 1;
@@ -149,33 +302,70 @@ label {
     text-align: left;
     text-decoration: none;
     overflow-wrap: anywhere;
+    cursor: pointer;
   }
-  small {
-    color: var(--mat-sys-on-surface-variant);
+  span.principal {
+    cursor: auto;
   }
   .quantia {
     white-space: nowrap;
-    font-weight: 500;
+    font-weight: 600;
   }
-  .receita {
-    color: #006c10;
+}
+.cartao .lista {
+  padding: 0;
+  border-radius: 0;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
   }
+  &::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px 0 auto;
+    border: solid var(--mat-sys-outline);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+}
+details[open] > summary::after {
+  transform: rotate(-135deg);
 }
 
 .navegador {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin: 0 -12px;
+
+  h1,
+  h2 {
+    margin: 0;
+    text-align: center;
+  }
+  h1 {
+    font-size: 20px;
+  }
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 }
 th,
 td {
-  padding: 4px 6px 4px 0;
+  padding: 8px 6px 8px 0;
   text-align: right;
   font-weight: 400;
   white-space: nowrap;
@@ -185,4 +375,17 @@ th:first-child {
 }
 thead th {
   color: var(--mat-sys-on-surface-variant);
+}
+tbody tr {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+// O aviso não pode cobrir a barra de navegação.
+.mat-mdc-snack-bar-container {
+  margin-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+}
+@media (min-width: 900px) {
+  .mat-mdc-snack-bar-container {
+    margin-bottom: 16px !important;
+  }
 }

@@ -7,17 +7,39 @@ import { MesProjetado } from '../../core/projecao/motor';
 import { ultimaParcela } from '../../core/projecao/previstos';
 import { GRUPOS } from './resumos';
 
-const TINTA = '#333333';
+const TINTA = '#17211f';
 const dica = {
   mode: 'index' as const,
   intersect: false,
   callbacks: {
-    label: (i: TooltipItem<'bar' | 'line'>) => `${i.dataset.label}: ${reais(Number(i.raw))}`,
+    label: (i: { dataset: { label?: string }; raw: unknown }) =>
+      `${i.dataset.label}: ${reais(Number(i.raw))}`,
   },
 };
 const legenda = {
   position: 'bottom' as const,
-  labels: { boxWidth: 12, boxHeight: 12, padding: 14 },
+  labels: {
+    padding: 14,
+    // A cor cheia da série, mesmo quando há meses clareados.
+    generateLabels: (grafico: Chart) =>
+      grafico.data.datasets.map((d, i) => {
+        const cor = Array.isArray(d.backgroundColor)
+          ? String(d.backgroundColor[0])
+          : String(d.borderColor);
+        return {
+          text: d.label ?? '',
+          fillStyle: cor.slice(0, 7),
+          strokeStyle: cor.slice(0, 7),
+          fontColor: '#5d6967',
+          lineWidth: 0,
+          pointStyle: 'circle' as const,
+          hidden: !grafico.isDatasetVisible(i),
+          datasetIndex: i,
+        };
+      }),
+    usePointStyle: true,
+    boxHeight: 7,
+  },
 };
 const eixoValor = {
   ticks: { callback: (v: string | number) => curto(Number(v)), maxTicksLimit: 6 },
@@ -208,7 +230,7 @@ export function graficoRosca(lista: Fatia[], total: number): ChartConfiguration 
       const y = (chartArea.top + chartArea.bottom) / 2;
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#666666';
+      ctx.fillStyle = '#5d6967';
       ctx.font = '12px system-ui, sans-serif';
       ctx.fillText('Total', x, y - 10);
       ctx.fillStyle = TINTA;

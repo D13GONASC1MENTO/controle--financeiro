@@ -20,18 +20,18 @@
   }
 </section>
 
-<div class="segmentos" role="group" aria-label="Cenário">
-  <button type="button" [attr.aria-pressed]="!comReajuste()" (click)="comReajuste.set(false)">
-    Sem reajuste
-  </button>
-  <button type="button" [attr.aria-pressed]="comReajuste()" (click)="comReajuste.set(true)">
-    Com reajuste anual
-  </button>
-</div>
+<label class="linha">
+  <input
+    type="checkbox"
+    [checked]="comReajuste()"
+    (change)="comReajuste.set($any($event.target).checked)"
+  />
+  Considerar reajuste anual
+</label>
 
-<ul class="meses">
+<ul class="lista meses">
   @for (m of meses(); track m.mes) {
-    <li class="cartao">
+    <li>
       <header>
         <h2>{{ rotuloMes(m.mes) }}</h2>
         @if (m.saldo !== null) {
@@ -50,8 +50,8 @@
       }
       @for (p of m.terminam; track p.id) {
         <p class="fim">
-          ✓ Última parcela de {{ p.descricao }}: depois sobram {{ reais(p.valorParcela) }} a mais
-          por mês.
+          Última parcela de {{ p.descricao }}: depois sobram {{ reais(p.valorParcela) }} a mais por
+          mês.
         </p>
       }
     </li>

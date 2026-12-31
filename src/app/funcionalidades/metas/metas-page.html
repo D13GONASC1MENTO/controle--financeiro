@@ -23,16 +23,24 @@
   @for (m of metas(); track m.meta.id) {
     <section class="cartao">
       <h2>{{ m.meta.nome }}</h2>
-      <progress
-        max="100"
-        [value]="m.pct"
+      <div
+        class="trilho"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="m.pct"
         [attr.aria-label]="'Progresso de ' + m.meta.nome"
-      ></progress>
-      <p>
-        {{ reais(m.meta.guardado) }} de {{ reais(m.meta.valorAlvo) }} ({{ m.pct }}%), até
-        {{ rotuloMes(m.meta.prazo) }}
+      >
+        <i [style.width.%]="m.pct"></i>
+      </div>
+      <p>{{ reais(m.meta.guardado) }} de {{ reais(m.meta.valorAlvo) }} ({{ m.pct }}%)</p>
+      <p class="dica">
+        {{
+          m.porMes
+            ? 'Guarde ' + reais(m.porMes / 100) + ' por mês até ' + rotuloMes(m.meta.prazo)
+            : 'Meta alcançada'
+        }}
       </p>
-      <p>{{ m.porMes ? 'Guardar ' + reais(m.porMes / 100) + ' por mês' : 'Meta alcançada' }}</p>
       <button matButton (click)="editar(m.meta)">Atualizar</button>
       <button matButton (click)="excluir(m.meta)">Excluir</button>
     </section>

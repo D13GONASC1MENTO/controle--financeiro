@@ -20,7 +20,6 @@ const conta = (
   reajusteAnualPct: 0,
   anoBase: 2027,
   updatedAt: '',
-  syncStatus: 'synced',
   deleted: false,
 });
 

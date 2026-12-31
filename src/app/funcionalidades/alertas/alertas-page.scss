@@ -1,70 +1,60 @@
-p {
-  margin: 0;
-}
-.destaque {
-  background: #1f4e5f;
-  border-color: #1f4e5f;
-  color: #fff;
-}
-.grande {
-  font:
-    700 32px/1.25 system-ui,
-    sans-serif;
-}
-.alerta {
-  padding: 6px 0;
-}
-.grave {
-  color: var(--mat-sys-error);
-}
-.ganho {
-  color: #006c10;
-  font-weight: 500;
-}
-.dica,
-small {
-  color: var(--mat-sys-on-surface-variant);
-}
-ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-li {
-  display: grid;
-  gap: 4px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-  min-width: 0;
-}
-li > button {
-  justify-self: start;
-}
-.linha {
+header {
   display: flex;
   justify-content: space-between;
   gap: 12px;
 }
-.linha span {
+.avisos li {
+  align-items: baseline;
+  min-height: 0;
+}
+.avisos i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mat-sys-outline);
+}
+.avisos .grave {
+  background: var(--mat-sys-error);
+}
+details {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+h2 + details {
+  border-top: 0;
+}
+p + details {
+  margin-top: 8px;
+}
+summary {
+  min-height: 56px;
+}
+summary b {
+  white-space: nowrap;
+  font-weight: 600;
+}
+// O valor fica alinhado à direita, com a seta logo depois.
+summary::after {
+  margin-left: 4px;
+}
+.nome {
+  flex: 1;
+  display: grid;
+  gap: 4px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.linha b {
-  white-space: nowrap;
-}
-.chips {
-  align-items: center;
-  flex-wrap: wrap;
-}
-.barra {
+.trilho {
   display: block;
-  height: 6px;
-  border-radius: 4px;
-  background: var(--mat-sys-surface-container);
+  height: 4px;
 }
-.barra i {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: #257de0;
+.acoes {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.acoes .chips {
+  max-width: 100%;
+  box-sizing: border-box;
 }

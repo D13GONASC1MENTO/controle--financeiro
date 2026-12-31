@@ -2,61 +2,77 @@
   <button matIconButton aria-label="Mês anterior" (click)="andar(-1)">
     <app-icone nome="anterior" />
   </button>
-  <h1>{{ rotulo() }}</h1>
+  <h1 aria-live="polite">{{ rotulo() }}</h1>
   <button matIconButton aria-label="Próximo mês" (click)="andar(1)">
     <app-icone nome="proximo" />
   </button>
 </div>
-<p class="resumo">
-  Lançado: {{ reais(totais().receitas) }} de receitas e {{ reais(totais().despesas) }} de despesas.
-</p>
+@if (!mesAtual()) {
+  <button matButton class="hoje" (click)="irParaHoje()">Voltar ao mês atual</button>
+}
+
+<section class="indicadores" aria-label="Lançado no mês">
+  <div>
+    <p>Recebido</p>
+    <b class="receita">{{ reais(totais().receitas) }}</b>
+  </div>
+  <div>
+    <p>Gasto</p>
+    <b>{{ reais(totais().despesas) }}</b>
+  </div>
+  <div>
+    <p>Diferença</p>
+    <b [class.negativo]="totais().receitas < totais().despesas">{{
+      reais(totais().receitas - totais().despesas)
+    }}</b>
+  </div>
+</section>
 
 @if (emAberto().length) {
-  <h2>Previstas sem baixa</h2>
-  <ul class="lista">
-    @for (p of emAberto(); track p.origemId) {
-      <li>
-        <span class="principal">
-          {{ p.descricao }}
-          <small>{{
-            p.grupo === 'fixo'
-              ? 'vence ' + diaMes(p.data)
-              : p.grupo === 'parcela'
-                ? 'parcela'
-                : 'provisão anual'
-          }}</small>
-        </span>
-        <span class="quantia" [class.receita]="p.tipo === 'receita'">{{
-          reais(p.centavos / 100)
-        }}</span>
-        <button matButton="outlined" (click)="pagar(p)">
-          {{ p.tipo === 'receita' ? 'Recebi' : 'Paguei' }}
-        </button>
-      </li>
-    }
-  </ul>
+  <section>
+    <h2>A pagar e receber</h2>
+    <ul class="lista">
+      @for (p of emAberto(); track p.origemId) {
+        <li>
+          <span class="principal">
+            {{ p.descricao }}
+            <small [class.falha]="p.grupo === 'fixo' && p.tipo === 'despesa' && p.data < hoje()">{{
+              prazo(p)
+            }}</small>
+          </span>
+          <span class="quantia" [class.receita]="p.tipo === 'receita'">{{
+            reais(p.centavos / 100)
+          }}</span>
+          <button matButton="tonal" (click)="pagar(p)">
+            {{ p.tipo === 'receita' ? 'Recebi' : 'Paguei' }}
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
 }
 
-<h2>Lançamentos</h2>
-@if (!lancamentos().length) {
-  <p>Nada lançado neste mês.</p>
-}
-<ul class="lista">
-  @for (l of lancamentos(); track l.id) {
-    <li>
-      <a class="principal" [routerLink]="['/lancar', l.id]">
-        {{ l.descricao || l.categoria }}
-        <small
-          >{{ diaMes(l.data) }} · {{ l.categoria
-          }}{{ l.status === 'pendente' ? ' · pendente' : '' }}</small
-        >
-      </a>
-      <span class="quantia" [class.receita]="l.tipo === 'receita'"
-        >{{ l.tipo === 'receita' ? '+' : '' }}{{ reais(l.valor) }}</span
-      >
-      <button matIconButton aria-label="Excluir" (click)="excluir(l)">
-        <app-icone nome="excluir" />
-      </button>
-    </li>
+<section>
+  <h2>Lançamentos</h2>
+  @for (d of dias(); track d.data) {
+    <h3>{{ nomeDia(d.data, hoje()) }}</h3>
+    <ul class="lista">
+      @for (l of d.itens; track l.id) {
+        <li>
+          <a class="principal" [routerLink]="['/lancar', l.id]">
+            {{ l.descricao || l.categoria }}
+            <small
+              >{{ l.categoria }}{{ l.formaPagamento ? ' · ' + l.formaPagamento : ''
+              }}{{ l.status === 'pendente' ? ' · pendente' : '' }}</small
+            >
+          </a>
+          <span class="quantia" [class.receita]="l.tipo === 'receita'"
+            >{{ l.tipo === 'receita' ? '+' : '' }}{{ reais(l.valor) }}</span
+          >
+        </li>
+      }
+    </ul>
+  } @empty {
+    <p class="dica">Nada lançado neste mês. <a routerLink="/lancar">Lançar agora</a></p>
   }
-</ul>
+</section>
