@@ -19,6 +19,9 @@ export class LancamentosStore {
   /** Mês aberto na tela Mês; continua o mesmo ao voltar de uma edição. */
   readonly mes = signal(mesDe(this.dados.hoje()));
 
+  /** Texto da pesquisa; nulo quando a lupa está fechada. */
+  readonly busca = signal<string | null>(null);
+
   andar(passo: number): void {
     this.mes.update((m) => somarMeses(m, passo));
   }

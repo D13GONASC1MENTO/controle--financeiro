@@ -28,6 +28,30 @@
   </div>
 </section>
 
+@if (busca() === null) {
+  <button matButton="tonal" (click)="alternarBusca()">
+    <app-icone nome="buscar" /> Pesquisar neste mês
+  </button>
+} @else {
+  <div class="pesquisa">
+    <input
+      #campo
+      type="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      aria-label="Pesquisar neste mês"
+      placeholder="Nome, categoria, cartão ou valor"
+      [value]="busca()"
+      (input)="busca.set(campo.value)"
+      (keydown.escape)="alternarBusca()"
+    />
+    <button matButton (click)="alternarBusca()">Fechar</button>
+  </div>
+  @if (busca()) {
+    <p class="dica" role="status">{{ resumoBusca() }}</p>
+  }
+}
+
 @if (emAberto().length) {
   <section>
     <h2>A pagar e receber</h2>
@@ -73,6 +97,10 @@
       }
     </ul>
   } @empty {
-    <p class="dica">Nada lançado neste mês. <a routerLink="/lancar">Lançar agora</a></p>
+    @if (busca()) {
+      <p class="dica">Nada encontrado para "{{ busca() }}" neste mês.</p>
+    } @else {
+      <p class="dica">Nada lançado neste mês. <a routerLink="/lancar">Lançar agora</a></p>
+    }
   }
 </section>

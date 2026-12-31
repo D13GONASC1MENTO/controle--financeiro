@@ -7,6 +7,7 @@ const DESENHOS = {
   projecao: 'M4 19h16M5 15l5-5 3 3 6-7',
   linha: 'M4 6h9M8 12h10M5 18h7',
   mais: 'M5 12h.5M12 12h.5M19 12h.5',
+  buscar: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
   alerta: 'M12 4l9 16H3zM12 10v4M12 17v.5',
   planejar: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
   ajustes: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',

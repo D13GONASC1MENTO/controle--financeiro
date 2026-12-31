@@ -9,6 +9,7 @@ import { Icone } from '../../compartilhado/icones/icone';
 import { DadosStore } from '../../core/banco/dados-store';
 import { Lancamento } from '../../core/modelos/registros';
 import { Movimento } from '../../core/projecao/previstos';
+import { combina } from './pesquisa';
 import { LancamentosStore } from './lancamentos-store';
 
 @Component({
@@ -16,6 +17,13 @@ import { LancamentosStore } from './lancamentos-store';
   imports: [RouterLink, MatButtonModule, Icone],
   templateUrl: './lancamentos-page.html',
   styles: `
+    .pesquisa {
+      display: flex;
+      gap: 8px;
+    }
+    .pesquisa input {
+      flex: 1;
+    }
     h3 {
       margin: 12px 0 6px;
       color: var(--mat-sys-on-surface-variant);
@@ -58,17 +66,41 @@ export class LancamentosPage {
       .filter((l) => mesDe(l.data) === this.mes())
       .sort((a, b) => b.data.localeCompare(a.data) || b.updatedAt.localeCompare(a.updatedAt)),
   );
+  protected readonly busca = this.store.busca;
+  protected readonly encontrados = computed(() => {
+    const termo = this.busca() ?? '';
+    return this.lancamentos().filter((l) =>
+      combina(termo, [l.descricao, l.categoria, l.formaPagamento], Math.round(l.valor * 100)),
+    );
+  });
+  protected readonly resumoBusca = computed(() => {
+    const itens = this.encontrados();
+    const centavos = itens
+      .filter((l) => l.tipo === 'despesa' && l.categoria !== AJUSTE_DE_SALDO)
+      .reduce((s, l) => s + Math.round(l.valor * 100), 0);
+    const quantos = itens.length === 1 ? '1 lançamento' : `${itens.length} lançamentos`;
+    return centavos ? `${quantos}, ${reais(centavos / 100)} em gastos` : quantos;
+  });
+
+  protected alternarBusca(): void {
+    this.busca.update((b) => (b === null ? '' : null));
+  }
+
   protected readonly dias = computed(() => {
     const dias: { data: string; itens: Lancamento[] }[] = [];
-    for (const l of this.lancamentos()) {
+    for (const l of this.encontrados()) {
       if (dias.at(-1)?.data !== l.data) dias.push({ data: l.data, itens: [] });
       dias.at(-1)!.itens.push(l);
     }
     return dias;
   });
-  protected readonly emAberto = computed(() =>
-    this.store.emAberto(this.mes()).sort((a, b) => a.data.localeCompare(b.data)),
-  );
+  protected readonly emAberto = computed(() => {
+    const termo = this.busca() ?? '';
+    return this.store
+      .emAberto(this.mes())
+      .filter((p) => combina(termo, [p.descricao, p.categoria], p.centavos))
+      .sort((a, b) => a.data.localeCompare(b.data));
+  });
   protected readonly totais = computed(() => {
     const somar = (tipo: string) =>
       this.lancamentos()
